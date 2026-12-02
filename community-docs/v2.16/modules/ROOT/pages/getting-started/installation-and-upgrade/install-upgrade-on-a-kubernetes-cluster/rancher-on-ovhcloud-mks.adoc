@@ -103,7 +103,7 @@ To add three worker nodes to the cluster, create a node pool:
 ovhcloud cloud managed-kubernetes nodepool create <KUBE_ID> \
   --cloud-project <PROJECT_ID> \
   --name ranchernodes \
-  --flavor-name b2-7 \
+  --flavor-name b3-8 \
   --desired-nodes 3 \
   --min-nodes 3 \
   --max-nodes 3
