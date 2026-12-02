@@ -88,7 +88,7 @@ Replace `<PROJECT_ID>` with the ID of your Public Cloud project, and use the reg
 ----
 ovhcloud cloud managed-kubernetes create \
   --cloud-project <PROJECT_ID> \
-  --name rancher-server \
+  --name rancher \
   --region GRA7 \
   --version <VERSION>
 ----
