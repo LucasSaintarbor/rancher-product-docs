@@ -1,0 +1,245 @@
+= Installing {rancher-product-name} on OVHcloud Managed Kubernetes
+:description: Install Rancher on OVHcloud Managed Kubernetes Service (MKS) by using the OVHcloud CLI, a Traefik ingress, DNS, and the Rancher Helm chart
+:page-languages: [en]
+:revdate: 2026-11-30
+:page-revdate: {revdate}
+:page-community-path: getting-started/installation-and-upgrade/install-upgrade-on-a-kubernetes-cluster/rancher-on-ovhcloud-mks.adoc
+:xref-install-rancher: xref:getting-started/installation-and-upgrade/install-upgrade-on-a-kubernetes-cluster/index.adoc
+
+This page describes how to install Rancher on an OVHcloud Managed Kubernetes Service (MKS) cluster.
+You create the cluster with the OVHcloud command-line interface (CLI), install a Traefik ingress, and point a DNS record to the load balancer.
+You then install Rancher with the Rancher Helm chart.
+
+If you already have an MKS cluster, skip to <<_5_install_an_ingress,installing an ingress>>.
+Then install the Rancher Helm chart as described in {xref-install-rancher}#_install_the_rancher_helm_chart[Install the Rancher Helm chart].
+
+[#_creating_an_mks_cluster_for_the_rancher_server]
+== Creating an MKS cluster for the Rancher server
+
+In this section, you create an MKS cluster and install an ingress controller by using command-line tools.
+This setup uses few resources and helps you try out Rancher on OVHcloud.
+
+[NOTE]
+.Prerequisites:
+====
+* You have an OVHcloud account and a https://docs.ovhcloud.com/en/guides/public-cloud/cross-functional/create-a-public-cloud-project[Public Cloud project].
+* Your Public Cloud project has enough quota for one Public Cloud Load Balancer and one public IP address.
+* You can create OVHcloud API credentials, or you already have an application key, application secret, and consumer key.
+====
+
+[#_1_prepare_your_workstation]
+=== 1. Prepare your workstation
+
+Install the following command-line tools on your workstation:
+
+* *OVHcloud CLI (`ovhcloud`):* Refer to the https://github.com/ovh/ovhcloud-cli[OVHcloud CLI installation steps].
+* *kubectl:* Refer to the https://kubernetes.io/docs/tasks/tools/#kubectl[kubectl installation steps].
+* *helm:* Refer to the https://helm.sh/docs/intro/install/[Helm installation steps].
+
+[#_2_configure_the_ovhcloud_cli]
+=== 2. Configure the OVHcloud CLI
+
+To create API credentials and store them in the CLI configuration, run the following command:
+
+[,shell]
+----
+ovhcloud login
+----
+
+The command stores the credentials in the `~/.ovh.conf` file.
+You can also provide the credentials with the following environment variables:
+
+|===
+| Variable | Description
+
+| `OVH_ENDPOINT`
+| The OVHcloud API endpoint, for example `ovh-eu`, `ovh-ca`, or `ovh-us`.
+
+| `OVH_APPLICATION_KEY`
+| The application key of your API credentials.
+
+| `OVH_APPLICATION_SECRET`
+| The application secret of your API credentials.
+
+| `OVH_CONSUMER_KEY`
+| The consumer key of your API credentials.
+
+| `OVH_CLOUD_PROJECT_SERVICE`
+| The ID of your Public Cloud project. If you set this variable, you can omit the `--cloud-project` option.
+|===
+
+To find the ID of your Public Cloud project, run the following command:
+
+[,shell]
+----
+ovhcloud cloud project list
+----
+
+[#_3_create_the_mks_cluster]
+=== 3. Create the MKS cluster
+
+Before you choose a Kubernetes version, check the https://www.suse.com/suse-rancher/support-matrix/all-supported-versions[support matrix].
+Use the highest Kubernetes version that is validated for your Rancher version.
+
+To create the cluster, run the following command.
+Replace `<PROJECT_ID>` with the ID of your Public Cloud project, and use the region that applies to your use case:
+
+[,shell]
+----
+ovhcloud cloud managed-kubernetes create \
+  --cloud-project <PROJECT_ID> \
+  --name rancher \
+  --region GRA7 \
+  --version <VERSION>
+----
+
+The command returns the cluster ID.
+Save this ID as `<KUBE_ID>`.
+
+To add three worker nodes to the cluster, create a node pool:
+
+[,shell]
+----
+ovhcloud cloud managed-kubernetes nodepool create <KUBE_ID> \
+  --cloud-project <PROJECT_ID> \
+  --name ranchernodes \
+  --flavor-name b3-8 \
+  --desired-nodes 3 \
+  --min-nodes 3 \
+  --max-nodes 3
+----
+
+[NOTE]
+====
+* Node pool names accept only lowercase letters, digits, and hyphens (`-`).
+* After you create the cluster, you cannot change its region or its private network.
+* MKS offers a Free plan and a Standard plan. Some regions support deployments across three Availability Zones (AZ). For details, refer to the https://docs.ovhcloud.com/en/guides/public-cloud/containers-orchestration/managed-kubernetes/create-cluster[OVHcloud documentation on creating a cluster].
+====
+
+You can also create the cluster in the OVHcloud Control Panel, with the OVHcloud API, or with the `ovh_cloud_project_kube` Terraform resource.
+
+[#_4_get_the_kubeconfig_and_test_the_cluster]
+=== 4. Get the kubeconfig file and test the cluster
+
+The cluster takes several minutes to deploy.
+When the cluster status is `READY`, generate the kubeconfig file:
+
+[,shell]
+----
+ovhcloud cloud managed-kubernetes kubeconfig generate <KUBE_ID> \
+  --cloud-project <PROJECT_ID> > kubeconfig-rancher.yaml
+export KUBECONFIG=$PWD/kubeconfig-rancher.yaml
+----
+
+To test the cluster, run:
+
+[,shell]
+----
+kubectl get nodes
+----
+
+The result looks similar to the following:
+
+[,shell]
+----
+NAME                       STATUS   ROLES    AGE   VERSION
+ranchernodes-node-1a2b3c   Ready    <none>   4m    v1.34.1
+ranchernodes-node-4d5e6f   Ready    <none>   4m    v1.34.1
+ranchernodes-node-7g8h9i   Ready    <none>   4m    v1.34.1
+----
+
+[#_5_install_an_ingress]
+=== 5. Install an ingress
+
+The cluster needs an ingress so that users can access Rancher from outside the cluster.
+The ingress controller uses a Kubernetes service of type `LoadBalancer`.
+MKS creates an OVHcloud Public Cloud Load Balancer with a public IP address for this service.
+
+[WARNING]
+====
+**Ingress-NGINX EOL:** The community `ingress-nginx` controller reached End-of-Life (EOL) in March 2026. This page uses Traefik, which is the recommended migration path for Rancher environments.
+====
+
+Traefik includes a native Ingress NGINX provider.
+Traefik interprets `nginx.ingress.kubernetes.io` annotations, so you do not need to rewrite your existing Ingress objects.
+If your cluster already uses `ingress-nginx`, refer to the https://docs.ovhcloud.com/en/guides/public-cloud/containers-orchestration/managed-kubernetes/migrating-nginx-to-traefik[OVHcloud guide on migrating from NGINX Ingress Controller to Traefik].
+
+By default, the Traefik chart exposes Traefik through a Kubernetes Service of type `LoadBalancer`.
+
+To install Traefik, run the following commands:
+
+[,shell]
+----
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm install traefik traefik/traefik \
+  --namespace traefik \
+  --create-namespace
+----
+
+To check that Traefik is running, run:
+
+[,shell]
+----
+kubectl rollout status deployment/traefik --namespace traefik
+----
+
+[NOTE]
+====
+* Since Kubernetes 1.31, MKS uses the Public Cloud Load Balancer by default. This load balancer is based on OpenStack Octavia.
+* To choose the size of the load balancer, add an annotation to the Traefik service. On the Free plan, use `loadbalancer.ovhcloud.com/flavor`. On the Standard plan, use `loadbalancer.openstack.org/flavor-id`.
+* For more information, refer to the https://docs.ovhcloud.com/en/guides/public-cloud/containers-orchestration/managed-kubernetes/install-traefik[OVHcloud guide on installing Traefik].
+====
+
+[#_6_get_the_load_balancer_ip]
+=== 6. Get the load balancer IP address
+
+To get the address of the load balancer, run:
+
+[,shell]
+----
+kubectl get service traefik --namespace traefik
+----
+
+The result looks similar to the following:
+
+[,shell]
+----
+NAME      TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)                      AGE
+traefik   LoadBalancer   10.3.112.45    51.68.120.35    80:31229/TCP,443:31050/TCP   3m
+----
+
+Save the `EXTERNAL-IP` value.
+The load balancer can take a few minutes to get its IP address.
+Until then, the `EXTERNAL-IP` column shows `<pending>`.
+
+[#_7_set_up_dns]
+=== 7. Set up DNS
+
+External traffic to the Rancher server must go to the load balancer.
+
+Create a DNS `A` record that points to the external IP address that you saved.
+Rancher uses this DNS name as the Rancher server URL.
+
+You can manage the record with any DNS provider.
+If your domain is hosted at OVHcloud, refer to the https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-edit[OVHcloud guide on editing a DNS zone].
+
+[#_8_install_the_rancher_helm_chart]
+=== 8. Install the Rancher Helm chart
+
+Install the Rancher Helm chart as described in {xref-install-rancher}#_install_the_rancher_helm_chart[Install the Rancher Helm chart].
+The Helm instructions are the same for all Kubernetes distributions.
+
+Use the DNS name from the previous step as the Rancher server URL.
+Pass the name as a Helm option.
+For example, if the DNS name is `rancher.my.org`, add `--set hostname=rancher.my.org` to the Helm installation command.
+
+The Rancher ingress resource must use the Traefik ingress class.
+Add the following option to the Helm installation command:
+
+[,shell]
+----
+--set ingress.ingressClassName=traefik
+----
+
+For the complete Helm command for each certificate option, refer to {xref-install-rancher}#_5_install_rancher_with_helm_and_your_chosen_certificate_option[Install Rancher with Helm and your chosen certificate option].
