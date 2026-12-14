@@ -4,7 +4,7 @@
 :revdate: 2026-12-09
 :page-revdate: {revdate}
 :page-product-path: about-rancher/getting-started-prime.adoc
-ifeval::["{build-type}" == "product
+ifeval::["{build-type}" == "product"]
 :xref-scc-registration: xref:rancher-admin/scc-registration.adoc
 :xref-installation-and-upgrade: xref:installation-and-upgrade/installation-and-upgrade.adoc
 :xref-rke2-setup: xref:installation-and-upgrade/install-kubernetes/rke2-for-rancher.adoc
