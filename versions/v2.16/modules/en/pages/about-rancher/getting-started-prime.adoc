@@ -44,13 +44,13 @@ The platform consists of three architectural layers:
 
 [#_prerequisites]
 == Prerequisites
-// Review Prerequisites for accuracy 
+ 
 Before you begin, complete these prerequisites:
 
-* *<<_scc_registration,SUSE account and subscription>>:* You need a SUSE account and active {rancher-product-name} subscription. Visit https://scc.suse.com/home[SUSE Customer Center (SCC)] to verify your subscription status.
+* *{xref-scc-registration}[SUSE account and subscription]:* You need a SUSE account and active {rancher-product-name} subscription. Visit https://scc.suse.com/home[SUSE Customer Center (SCC)] to verify your subscription status.
 * *Infrastructure requirements:* Review the {xref-requirements}[Installation Requirements] page for complete hardware, networking, and software specifications. Ensure your infrastructure meets the requirements for the Kubernetes distribution you plan to deploy.
 * *Tools and access:*
-** Helm 3.18 or later to manage {rancher-product-name} v2.12 and later
+** Helm 3.18 or later
 ** Internet connectivity for initial repository setup (unless you deploy in an air-gapped environment)
 ** Network access to SUSE artifact repositories
 ** An SCC account with access to the organization that owns your subscription
@@ -77,7 +77,6 @@ Complete these steps before you deploy the Kubernetes engine:
 
 {rancher-product-name} uses four sources for Prime artifacts. Prime Helm charts and Prime Artifacts require SCC organization credentials. Requirements for Prime Registry images depend on the {rancher-product-name} release. Use SCC credentials to access SUSE Application Collection and create a user account or service account. Use that account's credentials to authenticate to the Application Collection registry.
 
-// Check term usage for Artifacts, shortname vs long name (i.e. RKE2 vs SUSE Rancher Prime: RKE2 (RKE2))
 .Prime artifact access and authentication
 |===
 | Artifact source | Artifacts | Authentication method
@@ -179,15 +178,15 @@ Replace `<helm-chart-repo-url>` with the URL of the Prime Helm chart repository.
 [#_verify_helm_repository_access]
 ==== Verify access to the Prime Helm repository
 
-After you add the repository, verify that Helm can access the charts:
+After you add the repository, verify that Helm can access the charts. Add `--versions` to `helm search repo rancher-prime` to list all available versions:
 
 [,bash]
 ----
 helm repo update
-helm search repo rancher-prime
+helm search repo rancher-prime --versions
 ----
 
-Successful output shows available {rancher-product-name} chart versions. If the command fails, verify your registry credentials and your internet connection to `registry.rancher.com`.
+Successful output lists matching charts and their latest versions. If the command fails, verify your registry credentials and your internet connection to `registry.rancher.com`.
 
 [#_application_collection_registry_authentication]
 === Application Collection registry authentication
@@ -204,7 +203,6 @@ helm registry login dp.apps.rancher.io \
   -p <access-token-or-service-account-token>
 ----
 
-// Check term usage for Artifacts, shortname vs long name (i.e. RKE2 vs SUSE Rancher Prime: RKE2 (RKE2))
 [#_layer_1_kubernetes_engine]
 == Layer 1: Kubernetes engine
 
@@ -273,6 +271,16 @@ Before you install Rancher Manager:
 * Prepare your DNS hostname for the {rancher-product-name} UI.
 * Review {xref-ha-rke2-setup}[infrastructure requirements] and {xref-install-rancher}#_3_choose_your_ssl_configuration[certificate requirements].
 
+[#_create_cattle_system_namespace]
+==== Create the `cattle-system` namespace
+
+Create the namespace before creating the registry pull secret or installing Rancher Manager. If it already exists, skip this command.
+
+[,sh]
+----
+kubectl create namespace cattle-system
+----
+
 [#_create_prime_registry_pull_secret]
 ==== Create the Prime registry pull secret
 
@@ -308,14 +316,6 @@ Use Helm to install Rancher Manager from the Prime chart repository, which is ac
 
 . {xref-install-rancher}#_4_install_cert_manager[Install cert-manager] when Rancher Manager manages TLS certificates. If your environment manages TLS externally, cert-manager may not be required.
 . If you use the authenticated server image location for {rancher-product-name} v2.16.1, create the <<_create_prime_registry_pull_secret,{rancher-product-name} registry pull secret>> before installation.
-. Create the `cattle-system` namespace:
-+
-[,sh]
-----
-kubectl create namespace cattle-system
-----
-+
-If the `cattle-system` namespace already exists, skip this command.
 . Install the chart from the Prime repository:
 +
 [,sh]
@@ -435,13 +435,13 @@ Prime capabilities, flags, and settings vary by product and release. The tables 
 
 [#_prime_capabilities]
 ==== Prime capabilities
-// Review product names / remove section if not applicable
+
 The following table lists Prime capabilities. Confirm availability in the product documentation before you plan your deployment.
 
 |===
-| Product | Prime capability
+| Component | Prime capability
 
-| All products | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry
+| All components | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry
 | RKE2 and K3s | `rke2-patcher` provides CVE patches for bundled components between releases
 | RKE2 and K3s | Up to five years of long-term support for {rancher-product-name} and SUSE Rancher Suite
 | Rancher Manager | SCC registration
