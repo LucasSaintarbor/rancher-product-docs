@@ -97,7 +97,7 @@ Image artifact digests are renamed in Rancher v2.12.0, v2.11.4 and v2.10.8. Up u
 [#_kubernetes_versions_for_rke2_k3s]
 === Kubernetes Versions for RKE2/K3s
 
-* v1.35.10 (Default)
+* v1.35.11 (Default)
 * v1.34.13
 * v1.33.13
 
