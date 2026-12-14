@@ -428,8 +428,9 @@ Community projects provide the software. SUSE Rancher Prime adds trusted content
 * *Patches on your schedule:* Prime releases include maintenance updates and backports. These updates help keep your selected version production-ready. RKE2 can receive up to five years of long-term support.
 * *Enterprise identity integration:* Prime connects Rancher Manager to existing identity systems. This connection includes automated provisioning through System for Cross-domain Identity Management (SCIM). It also includes Lightweight Directory Access Protocol (LDAP) search for Active Directory Federation Services (ADFS) and Security Assertion Markup Language (SAML). Administrators can also hide local login.
 * *Cluster autoscaling:* Cluster Autoscaler adjusts cluster capacity to demand.
-* *Virtual clusters:* SUSE Virtual Clusters provide teams with separate Kubernetes control planes on shared infrastructure.
-* *Platform management from one console:* Prime UI extensions bring virtualization, security, and observability into Rancher Manager. Liz, the Rancher AI agent, helps operators troubleshoot and take action. Liz works in disconnected environments with locally hosted models.
+* *Virtual clusters:* SUSE Virtual Clusters provide teams with separate Kubernetes control planes on shared infrastructure. For details, see the link:https://documentation.suse.com/cloudnative/suse-virtual-clusters/latest/en/introduction.html[SUSE Virtual Clusters documentation].
+* *Platform management from one console:* Prime UI extensions bring virtualization, security, and observability into Rancher Manager. 
+* *Liz: The Rancher AI Assistant helps operators troubleshoot and take action from the Rancher Manager UI. It can run in air-gapped environments by using locally hosted models through Ollama. For details, see the link:https://documentation.suse.com/cloudnative/rancher-ai/latest/en/introduction.html[Liz documentation].
 * *Support across the platform:* One subscription provides a central place to open support cases, built-in SUSE Customer Center (SCC) registration, and SLA-backed support from the team that builds the platform.
 
 [#_prime_features_and_flags]
@@ -460,7 +461,7 @@ The table lists the supplied Prime capabilities and their current status. Confir
 | Rancher Manager | SCIM identity provisioning | Shipped
 | Rancher Manager | Cluster Autoscaler | Shipped
 | Rancher Manager | SUSE Virtual Clusters (K3k), providing native multi-tenant virtual Kubernetes control planes | Shipped
-| Rancher Manager | Liz AI and MCP Agent, supporting offline execution through Ollama and specialized MCP server toolkits | Shipped
+| Rancher Manager | Rancher AI Assistant and SUSE MCP servers, an AI SRE crew that supports sovereign AI, multiple and custom AI agents | Shipped
 |===
 
 Community and Prime builds of equivalent versions share the same security patch content. Prime adds supply chain attestation, patch service-level agreements (SLAs), extended lifecycle options, and supported delivery channels.
