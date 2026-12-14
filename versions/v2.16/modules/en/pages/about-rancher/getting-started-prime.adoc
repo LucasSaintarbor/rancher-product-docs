@@ -137,7 +137,7 @@ You need these credentials to access Prime registries. They are distinct from th
 ====
 
 . Log in to https://scc.suse.com/[SCC].
-. Open *My Organizations* and select the organization that holds the SUSE Rancher Prime subscription.
+. Open *My Organizations* and select the organization that holds the {rancher-product-name} subscription.
 . Open *Settings* > *Organization Credentials*.
 . Select *Generate Credentials*.
 . Enter a descriptive label, for example `rancher-prime-registry <cluster name>`.
@@ -266,13 +266,7 @@ If any verification fails, review the {xref-rke2-setup}[{rke2-product-name} setu
 [#_layer_2_rancher_manager]
 == Layer 2: Rancher Manager
 
-In this guide, you install Rancher Manager on your RKE2 cluster as part of SUSE Rancher Prime. Rancher Manager provides centralized management of clusters, identity, access, and policies. Install it using the Prime chart repository and Prime artifact sources.
-
-// Review this line
-// In this guide, you deploy Rancher Manager as part of SUSE Rancher Prime using the Prime chart repository and Prime artifact sources.
-
-// Alternative for PM review:A Rancher Manager deployment becomes SUSE Rancher Prime when you install it from the Prime chart repository and use SCC-entitled Prime artifact sources.
-// Please confirm how a Rancher Manager deployment qualifies as Prime and whether these sources are required.
+In this guide, you install Rancher Manager on your RKE2 cluster as part of {rancher-product-name} Prime. Rancher Manager provides centralized management of clusters, identity, access, and policies. Install it using the Prime chart repository and Prime artifact sources.
 
 [#_preparing_for_rancher_manager_installation]
 === Preparing for Rancher Manager installation
@@ -422,7 +416,7 @@ For current deployments, see {xref-air-gapped}[Air-Gapped Helm CLI Install] and 
 [#_what_prime_adds]
 == What Prime adds
 
-Community projects provide the software. SUSE Rancher Prime adds trusted content, production maintenance, enterprise identity integration, and support from SUSE. Together, these capabilities help you operate the platform in production with confidence.
+Community projects provide the software. {rancher-product-name} Prime adds trusted content, production maintenance, enterprise identity integration, and support from SUSE. Together, these capabilities help you operate the platform in production with confidence.
 
 * *Software you can verify:* SUSE builds Prime content and distributes it through SUSE-managed registries. These registries authenticate with your subscription. RKE2 supports Federal Information Processing Standards (FIPS) 140-3. SUSE Application Collection provides curated, maintained open-source applications from the same trusted source.
 * *Patches on your schedule:* Prime releases include maintenance updates and backports. These updates help keep your selected version production-ready. RKE2 can receive up to five years of long-term support.
@@ -438,7 +432,7 @@ Community projects provide the software. SUSE Rancher Prime adds trusted content
 
 Prime capabilities, flags, and settings vary by product and release. The tables identify currently shipped settings and capabilities. Verify availability and configuration in the product documentation before deployment.
 
-* Rancher Manager: https://documentation.suse.com/cloudnative/rancher-manager/v2.15/en/about-rancher/prime.html[SUSE Rancher Prime overview]
+* Rancher Manager: https://documentation.suse.com/cloudnative/rancher-manager/v2.15/en/about-rancher/prime.html[{rancher-product-name} overview]
 * RKE2 and K3s: https://documentation.suse.com/cloudnative/rke2/latest/en/prime-tools/rke2-patcher.html[Prime tools]
 * SUSE Virtualization: https://documentation.suse.com/cloudnative/virtualization/latest/en/integrations/rancher/virtualization-management.html[Virtualization management]
 * SUSE Storage: https://documentation.suse.com/cloudnative/rancher-manager/v2.15/en/cluster-admin/manage-clusters/persistent-storage/dynamically-provision-new-storage.html[Dynamic provisioning]
@@ -456,7 +450,7 @@ The table lists the supplied Prime capabilities and their current status. Confir
 
 | All products | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry | Shipped
 | RKE2 and K3s | `rke2-patcher` provides CVE patches for bundled components between releases | Shipped
-| RKE2 and K3s | Up to five years of long-term support | Shipped for SUSE Rancher Prime and SUSE Rancher Suite
+| RKE2 and K3s | Up to five years of long-term support | Shipped for {rancher-product-name} Prime and SUSE Rancher Suite
 | Rancher Manager | SCC registration | Shipped
 | Rancher Manager | SCIM identity provisioning | Shipped
 | Rancher Manager | Cluster Autoscaler | Shipped
@@ -478,8 +472,8 @@ The following flags and settings describe Prime capabilities. Availability depen
 | `multiple-auth-providers` | Allows you to enable multiple authentication providers.
 | `multiple-auth-provider-cross` | Enables searches across all authentication providers.
 | `cluster-autoscaling` | Enables Rancher Manager Cluster Autoscaler support.
-| `hide-local-auth-provider` | Hides or disables the local authentication provider interface. Available in Rancher Prime 2.15 and later.
-| `harvester-baremetal-container-workload` | Allows Fleet to target Harvester bare-metal cluster workloads directly. Available in Rancher Prime 2.15 and later.
+| `hide-local-auth-provider` | Hides or disables the local authentication provider interface. Available in {rancher-product-name} v2.15 and later.
+| `harvester-baremetal-container-workload` | Allows Fleet to target Harvester bare-metal cluster workloads directly. Available in {rancher-product-name} v2.15 and later.
 | `harvester-system-default-registry` | Sets the Harvester system registry through the `HARVESTER_HARVESTER_SYSTEM_DEFAULT_REGISTRY` environment variable.
 | `rancher-scc-registration-extension` | Enables the Rancher SCC registration extension to register systems for customer support.
 | `scim` | Enables System for Cross-domain Identity Management (SCIM) identity provisioning.
@@ -544,13 +538,13 @@ For security advisories, see https://documentation.suse.com/cloudnative/rancher-
 [#_terms]
 == Terms
 
-SUSE Rancher Prime (Enterprise Platform):: The unified enterprise cloud-native platform provides the Rancher Manager control plane, hardened Kubernetes runtimes, integrated platform services, and a trusted software supply chain. It supports multi-cloud, core, and edge environments.
+{rancher-product-name} (Enterprise Platform):: The unified enterprise cloud-native platform provides the Rancher Manager control plane, hardened Kubernetes runtimes, integrated platform services, and a trusted software supply chain. It supports multi-cloud, core, and edge environments.
 
-SUSE Rancher Prime Subscription (Bundle):: The commercial enterprise subscription provides 24/7 SLA-backed support, curated release channels, and security maintenance. It supports Kubernetes management across multi-cloud, on-premises RKE2, and edge K3s deployments.
+{rancher-product-name} Subscription (Bundle):: The commercial enterprise subscription provides 24/7 SLA-backed support, curated release channels, and security maintenance. It supports Kubernetes management across multi-cloud, on-premises RKE2, and edge K3s deployments.
 
 SUSE Rancher Suite (Bundle):: The all-inclusive commercial solution bundle extends Prime with SUSE Security, SUSE Virtualization, SUSE Storage, and SUSE Observability. It also includes trusted image registries, curated SUSE Application Collection content, and specialized enterprise services.
 
-Rancher Manager:: The management control-plane component in SUSE Rancher Prime that manages multi-cluster identity, policy, lifecycle, and access operations.
+Rancher Manager:: The management control-plane component in {rancher-product-name} that manages multi-cluster identity, policy, lifecycle, and access operations.
 
 RKE2:: A fully conformant Kubernetes distribution focused on security and compliance. It is designed for enterprise and government environments, with hardened default security settings.
 
