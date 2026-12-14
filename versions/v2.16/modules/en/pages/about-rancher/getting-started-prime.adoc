@@ -6,16 +6,8 @@
 :page-product-path: about-rancher/getting-started-prime.adoc
 ifeval::["{build-type}" == "product"]
 :xref-scc-registration: xref:rancher-admin/scc-registration.adoc
-:xref-installation-and-upgrade: xref:installation-and-upgrade/installation-and-upgrade.adoc
 :xref-rke2-setup: xref:installation-and-upgrade/install-kubernetes/rke2-for-rancher.adoc
 :xref-install-rancher: xref:installation-and-upgrade/install-rancher.adoc
-:xref-helm-cli: xref:installation-and-upgrade/quick-start/deploy-rancher/helm-cli.adoc
-:xref-requirements: xref:installation-and-upgrade/requirements/requirements.adoc
-:xref-feature-flags: xref:installation-and-upgrade/references/feature-flags.adoc
-:xref-air-gapped: xref:installation-and-upgrade/other-installation-methods/air-gapped/air-gapped.adoc
-:xref-air-gap-publish-images: xref:installation-and-upgrade/other-installation-methods/air-gapped/publish-images.adoc
-:xref-ha-rke2-setup: xref:installation-and-upgrade/infrastructure-setup/ha-rke2-kubernetes-cluster.adoc
-:xref-prime-overview: xref:about-rancher/prime.adoc
 endif::[]
 
 Get started with {rancher-product-name} by preparing your subscription and infrastructure. This guide helps you configure the platform and prepares you to choose optional services. It also covers Prime capabilities, release and migration considerations, and support resources.
@@ -48,7 +40,7 @@ The platform consists of three architectural layers:
 Before you begin, complete these prerequisites:
 
 * *{xref-scc-registration}[SUSE account and subscription]:* You need a SUSE account and active {rancher-product-name} subscription. Visit https://scc.suse.com/home[SUSE Customer Center (SCC)] to verify your subscription status.
-* *Infrastructure requirements:* Review the {xref-requirements}[Installation Requirements] page for complete hardware, networking, and software specifications. Ensure your infrastructure meets the requirements for the Kubernetes distribution you plan to deploy.
+* *Infrastructure requirements:* Review the xref:installation-and-upgrade/requirements/requirements.adoc[Installation Requirements] page for complete hardware, networking, and software specifications. Ensure your infrastructure meets the requirements for the Kubernetes distribution you plan to deploy.
 * *Tools and access:*
 ** Helm 3.18 or later
 ** Internet connectivity for initial repository setup (unless you deploy in an air-gapped environment)
@@ -230,7 +222,7 @@ Use the setting that matches your RKE2 release:
 |===
 | RKE2 release | Setting in `/etc/rancher/rke2/config.yaml` | Purpose
 
-| May 2026 releases and later, including 1.36.1+rke2r2, 1.35.5+rke2r2, 1.34.8+rke2r2, and 1.33.11+rke2r2 | `prime: true` | Uses Prime images and chart values.
+| May 2026 releases and later, including 1.36.1+rke2r2, 1.35.5+rke2r2, 1.34.8+rke2r2, and 1.33.11+rke2r2 | `prime: true` | Uses Prime images and chart values.  
 | April 2026 releases and earlier | `system-default-registry: <rancher-prime-registry-host>` | Uses the Prime registry for images.
 |===
 
@@ -269,7 +261,7 @@ Before you install Rancher Manager:
 * Verify your RKE2 cluster is healthy (see <<_verification_layer_1,Layer 1 verification>>).
 * Confirm that you have the SCC organization <<_obtain_prime_registry_credentials,registry credentials>>.
 * Prepare your DNS hostname for the {rancher-product-name} UI.
-* Review {xref-ha-rke2-setup}[infrastructure requirements] and {xref-install-rancher}#_3_choose_your_ssl_configuration[certificate requirements].
+* Review xref:installation-and-upgrade/infrastructure-setup/ha-rke2-kubernetes-cluster.adoc[infrastructure requirements] and {xref-install-rancher}#_3_choose_your_ssl_configuration[certificate requirements].
 
 [#_create_cattle_system_namespace]
 ==== Create the `cattle-system` namespace
@@ -404,7 +396,7 @@ kubectl get pods -n component-namespace
 [#_air_gapped_environment]
 === Air-gapped environment
 
-For current deployments, see {xref-air-gapped}[Air-Gapped Helm CLI Install] and {xref-air-gap-publish-images}[Collect and publish images to your private registry]. Configure a private registry and use the provided scripts to mirror images. Then set up Kubernetes and install Rancher Manager.
+For current deployments, see xref:installation-and-upgrade/other-installation-methods/air-gapped/air-gapped.adoc[Air-Gapped Helm CLI Install] and xref:installation-and-upgrade/other-installation-methods/air-gapped/publish-images.adoc[Collect and publish images to your private registry]. Configure a private registry and use the provided scripts to mirror images. Then set up Kubernetes and install Rancher Manager.
 
 [#_what_prime_adds]
 == What Prime adds
@@ -425,7 +417,7 @@ Community projects provide the software. {rancher-product-name} adds trusted con
 
 Prime capabilities, flags, and settings vary by product and release. The tables identify currently shipped settings and capabilities. Verify availability and configuration in the product documentation before deployment.
 
-* Rancher Manager: {xref-prime-overview}[{rancher-product-name} overview]
+* Rancher Manager: xref:about-rancher/prime.adoc[{rancher-product-name} overview]
 * RKE2 and K3s: https://documentation.suse.com/cloudnative/rke2/latest/en/prime-tools/rke2-patcher.html[Prime tools]
 * SUSE Virtualization: https://documentation.suse.com/cloudnative/virtualization/{harvester-docs-version}/en/integrations/rancher/virtualization-management.html[Virtualization management]
 * SUSE Storage: https://documentation.suse.com/cloudnative/storage/{longhorn-docs-version}/en/rancher.html[Dynamic provisioning]
@@ -473,7 +465,7 @@ The following flags and settings describe Prime capabilities. Availability depen
 | `server-flavor` | Exposes the server build flavor, such as Prime or Community, for telemetry, CI validation, and upgrade rules.
 |===
 
-For {rancher-product-name} feature flag details, see {xref-feature-flags}[Feature Flags and Feature Gates].
+For {rancher-product-name} feature flag details, see xref:installation-and-upgrade/references/feature-flags.adoc[Feature Flags and Feature Gates].
 
 [#_community_and_prime_differentiation]
 === Community and Prime differentiation
@@ -524,9 +516,9 @@ For Rancher Manager upgrade procedures, see {xref-install-rancher}[Installing Ra
 
 Open a support case through https://scc.suse.com/[SUSE Customer Center]. Review the https://www.suse.com/support/handbook/#open[SUSE support handbook] for case-submission guidance.
 
-Support coverage depends on the product and entitlement. Check the https://www.suse.com/suse-rancher/support-matrix[SUSE support matrix] for product coverage and lifecycle details. SUSE Virtualization coverage may include its host operating system, storage layers, cloud-controller and CSI drivers, Terraform providers, and Windows VMDP drivers. Guest clusters and Rancher Manager may require separate entitlements. Confirm coverage for your subscription.
+Support coverage depends on the product and entitlement. Check the https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-15-4/[SUSE support matrix] for product coverage and lifecycle details. SUSE Virtualization coverage may include its host operating system, storage layers, cloud-controller and CSI drivers, Terraform providers, and Windows VMDP drivers. Guest clusters and Rancher Manager may require separate entitlements. Confirm coverage for your subscription.
 
-For security advisories, see https://documentation.suse.com/cloudnative/rancher-manager/v2.15/en/security/cves.html[Rancher security advisories and CVEs]. For lifecycle dates, see the https://www.suse.com/lifecycle/[SUSE Product Support Lifecycle].
+For security advisories, see xref:security/cves.adoc[Rancher security advisories and CVEs]. For lifecycle dates, see the https://www.suse.com/lifecycle/[SUSE Product Support Lifecycle].
 
 [#_terms]
 == Terms
