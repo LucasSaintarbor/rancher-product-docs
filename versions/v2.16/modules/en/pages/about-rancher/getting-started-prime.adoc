@@ -55,7 +55,7 @@ Before you begin, complete these prerequisites:
 ** Network access to SUSE artifact repositories
 ** An SCC account with access to the organization that owns your subscription
 ** SCC organization registry credentials for Prime artifacts
-** An Application Collection access token or service-account token if you install its charts
+** SCC credentials to access SUSE Application Collection and create an account, plus the Application Collection username and access token or service-account credentials, if you install its charts
 ** A SUSE Observability license key if you install SUSE Observability
 ** A `kubectl` configuration to access your cluster after you deploy Layer 1
 ** Infrastructure that meets the requirements in the linked product documentation
@@ -75,7 +75,7 @@ Complete these steps before you deploy the Kubernetes engine:
 [#_understanding_prime_artifact_sources]
 === Understanding Prime artifact sources
 
-{rancher-product-name} uses four sources for Prime artifacts. Prime Helm charts and Prime Artifacts require SUSE Customer Center (SCC) organization credentials. Credentials for Prime Registry images depend on the {rancher-product-name} release. SUSE Application Collection uses a separate access token or service-account token.
+{rancher-product-name} uses four sources for Prime artifacts. Prime Helm charts and Prime Artifacts require SCC organization credentials. Requirements for Prime Registry images depend on the {rancher-product-name} release. Use SCC credentials to access SUSE Application Collection and create a user account or service account. Use that account's credentials to authenticate to the Application Collection registry.
 
 // Check term usage for Artifacts, shortname vs long name (i.e. RKE2 vs SUSE Rancher Prime: RKE2 (RKE2))
 .Prime artifact access and authentication
@@ -85,7 +85,7 @@ Complete these steps before you deploy the Kubernetes engine:
 | Prime Registry (`<rancher-prime-registry-host>`) | Rancher Manager and SUSE Observability container images | SCC organization registry credentials; Rancher Manager image requirements vary by release. See <<_release_registry_behavior,registry behavior by release>>
 | Prime Artifacts URL (`<prime-artifacts-url>`) | RKE2 and K3s binaries and air-gap tarballs; Rancher Manager air-gap release assets | SCC organization credentials
 | Prime Helm chart repository (`<helm-chart-repo-url>`) | Rancher Manager Helm chart | SCC organization credentials
-| SUSE Application Collection (`dp.apps.rancher.io`) | Curated application charts and images | Application Collection access token or service-account token
+| SUSE Application Collection (`dp.apps.rancher.io`) | Curated application charts and images | Application Collection username and access token or service-account credentials; use SCC credentials to access the account-management interface
 |===
 
 .Find Prime artifact details
@@ -97,7 +97,7 @@ The Prime Registry, Prime Helm chart repository, and Prime Artifacts URL are lis
 [#_artifact_source_mapping]
 ==== Artifact source mapping
 
-Prime and Community products can use different distribution sources. Prime sources and authentication requirements vary by product, artifact type, and release. Application Collection requires an access token or service-account token, not SCC organization registry credentials. Check each product's documentation for current endpoints and access requirements.
+Prime and Community products can use different distribution sources. Prime sources and authentication requirements vary by product, artifact type, and release. For SUSE Application Collection, use SCC credentials to access the account-management interface, then authenticate to the registry with credentials for an Application Collection user account or service account. Check each product's documentation for current endpoints and access requirements.
 
 .Product artifact sources
 |===
@@ -192,7 +192,7 @@ Successful output shows available {rancher-product-name} chart versions. If the 
 [#_application_collection_registry_authentication]
 === Application Collection registry authentication
 
-Authenticate Helm to SUSE Application Collection before you install charts from its OCI registry. This step is required when you pull any chart from `dp.apps.rancher.io`.
+Use SCC credentials to access SUSE Application Collection and create a user account or service account. Then authenticate Helm with the Application Collection username and access token or service-account credentials before installing charts from the `dp.apps.rancher.io` OCI registry. This registry authentication is required whenever you pull a chart from Application Collection.
 
 . Follow the https://docs.apps.rancher.io/get-started/authentication[Application Collection get-started authentication guide].
 . Log in with your username and access token or service-account credentials:
