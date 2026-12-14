@@ -63,7 +63,7 @@ Before you begin, complete these prerequisites:
 [#_setting_up_access_to_prime_software]
 == Setting up access to Prime software
 
-This setup establishes access to SUSE software sources. It includes SUSE Customer Center (SCC) registration, Helm repository configuration, and authentication setup.
+Use this section to identify Prime artifact sources, retrieve SCC organization credentials and the Rancher Manager registration code, and configure Helm access to the Prime repository. If you install charts from SUSE Application Collection, use SCC credentials to create an account, then authenticate Helm with that account's credentials.
 
 Complete these steps before you deploy the Kubernetes engine:
 
@@ -83,7 +83,7 @@ Complete these steps before you deploy the Kubernetes engine:
 | Artifact source | Artifacts | Authentication method
 
 | Prime Registry (`<rancher-prime-registry-host>`) | Rancher Manager and SUSE Observability container images | SCC organization registry credentials; Rancher Manager image requirements vary by release. See <<_release_registry_behavior,registry behavior by release>>
-| Prime Artifacts URL (`<prime-artifacts-url>`) | RKE2 and K3s binaries and air-gap tarballs; Rancher Manager air-gap release assets | SCC organization credentials
+| Prime Artifacts URL (`<prime-artifacts-url>`) | RKE2 and K3s binaries; air-gap tarballs and Rancher Manager release assets for disconnected deployments | SCC organization credentials
 | Prime Helm chart repository (`<helm-chart-repo-url>`) | Rancher Manager Helm chart | SCC organization credentials
 | SUSE Application Collection (`dp.apps.rancher.io`) | Curated application charts and images | Application Collection username and access token or service-account credentials; use SCC credentials to access the account-management interface
 |===
@@ -106,8 +106,8 @@ Prime and Community products can use different distribution sources. Prime sourc
 | {xref-install-rancher}[Rancher Manager] | Prime Helm repository and Prime Registry for the chart and container image. Prime Artifacts URL for Rancher Manager air-gap release assets. | `rancher-stable` or `rancher-latest` Helm repository and Docker Hub
 | https://documentation.suse.com/cloudnative/rke2/latest/en/install/quickstart.html[RKE2] | Prime Artifacts URL for binaries and air-gap tarballs. Prime Registry for container images. | GitHub releases and the image registry listed in current RKE2 documentation
 | https://www.suse.com/suse-harvester/support-matrix/all-supported-versions/harvester-v1-8-x/[SUSE Virtualization] | Prime patch releases, version x.y.1 and later, through the Prime Registry | Harvester GitHub releases
-| https://documentation.suse.com/cloudnative/storage/1.12/en/longhorn-documentation.html[SUSE Storage] | SUSE Application Collection or the Prime repository, as specified in product documentation | Longhorn project releases and charts
-| https://documentation.suse.com/cloudnative/security/5.6/en/overview.html[SUSE Security] | Prime Registry and Prime chart repository | NeuVector and Kubewarden project charts
+| https://documentation.suse.com/cloudnative/storage/1.12/en/longhorn-documentation.html[SUSE Storage] | SUSE Application Collection or the Prime repository, as specified in product documentation | Longhorn GitHub releases and charts
+| https://documentation.suse.com/cloudnative/security/5.6/en/overview.html[SUSE Security] | Prime Registry and Prime chart repository | NeuVector and Kubewarden charts
 | https://documentation.suse.com/cloudnative/suse-observability/latest/en/classic.html[SUSE Observability] | Prime repository or SUSE Observability Hosted | Refer to current product documentation for available sources
 | https://docs.apps.rancher.io/[SUSE Application Collection] | `dp.apps.rancher.io` OCI registry; access token or service-account token | Not applicable
 |===
@@ -215,12 +215,10 @@ This layer deploys your Kubernetes cluster with Prime-specific features enabled.
 
 RKE2 (Rancher Kubernetes Engine v2) is a hardened Kubernetes distribution that SUSE maintains. An {rke2-product-name} deployment uses artifacts from the Prime Artifacts URL and images from the Prime registry.
 
-For complete {rke2-product-name} installation procedures, see {xref-rke2-setup}[Setting up RKE2 for Rancher].
-
 [#_installing_rke2_with_prime_configuration]
 === Installing RKE2 with Prime configuration
 
-Install RKE2 using the Prime Artifacts URL and the installation procedure in {xref-rke2-setup}[Setting up RKE2 for Rancher]. Apply the Prime registry setting to every server node before you start RKE2 for the first time.
+Install RKE2 using the Prime Artifacts URL and the installation procedure in {xref-rke2-setup}[Setting up {rke2-product-name} for Rancher]. Apply the Prime registry setting to every server node before you start RKE2 for the first time.
 
 [,bash]
 ----
@@ -263,7 +261,7 @@ If any verification fails, review the {xref-rke2-setup}[{rke2-product-name} setu
 [#_layer_2_rancher_manager]
 == Layer 2: Rancher Manager
 
-In this guide, you install Rancher Manager on your RKE2 cluster as part of {rancher-product-name} Prime. Rancher Manager provides centralized management of clusters, identity, access, and policies. Install it using the Prime chart repository and Prime artifact sources.
+In this guide, you install Rancher Manager on your RKE2 cluster as part of {rancher-product-name}. Rancher Manager provides centralized management of clusters, identity, access, and policies. Install it using the Prime chart repository and Prime artifact sources.
 
 [#_preparing_for_rancher_manager_installation]
 === Preparing for Rancher Manager installation
@@ -278,7 +276,7 @@ Before you install Rancher Manager:
 [#_create_prime_registry_pull_secret]
 ==== Create the Prime registry pull secret
 
-In {rancher-product-name} v2.16.1, the Rancher Manager server image is published in both open and authenticated locations. The default installation uses the open location and does not require this secret. For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/pull-rancher-prime-from-authenticated-registry.html[Pulling {rancher-product-name} from the authenticated registry].
+In {rancher-product-name} v2.16.1, the Rancher Manager server image is available from both an open registry location and an authenticated registry location. The default installation uses the open location, so it does not require a pull secret. To switch to the authenticated location, follow https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/pull-rancher-prime-from-authenticated-registry.html[Pulling {rancher-product-name} from the authenticated registry].
 
 If you use the authenticated location in v2.16.1, create this secret after you deploy Layer 1 and configure `kubectl` for the target cluster.
 
@@ -364,8 +362,8 @@ After you install Rancher Manager from the Prime registry, deploy optional Prime
 [#_available_platform_services]
 === Available platform servicess
 
-Use each product guide for installation instructions and Prime-specific configuration. The engineering guide marks the following capabilities as shipped.
-// Confirm docs site URLs 
+Use each product guide for installation instructions and Prime-specific configuration. 
+
 |===
 | Product | Installation guide | Prime-specific guidance
 
@@ -400,8 +398,6 @@ kubectl get pods -n component-namespace
 * Access component UIs through the {rancher-product-name} UI.
 * Monitor component health metrics in {rancher-product-name}.
 
-For component-specific troubleshooting, refer to each component's documentation in the {rancher-product-name} UI.
-
 [#_alternative_deployment_paths]
 == Alternative deployment paths
 
@@ -413,7 +409,7 @@ For current deployments, see {xref-air-gapped}[Air-Gapped Helm CLI Install] and 
 [#_what_prime_adds]
 == What Prime adds
 
-Community projects provide the software. {rancher-product-name} Prime adds trusted content, production maintenance, enterprise identity integration, and support from SUSE. Together, these capabilities help you operate the platform in production with confidence.
+Community projects provide the software. {rancher-product-name} adds trusted content, production maintenance, enterprise identity integration, and support from SUSE. Together, these capabilities help you operate the platform in production with confidence.
 
 * *Software you can verify:* SUSE builds Prime content and distributes it through SUSE-managed registries. These registries authenticate with your subscription. RKE2 supports Federal Information Processing Standards (FIPS) 140-3. SUSE Application Collection provides curated, maintained open-source applications from the same trusted source.
 * *Patches on your schedule:* Prime releases include maintenance updates and backports. These updates help keep your selected version production-ready. RKE2 can receive up to five years of long-term support.
@@ -421,7 +417,7 @@ Community projects provide the software. {rancher-product-name} Prime adds trust
 * *Cluster autoscaling:* Cluster Autoscaler adjusts cluster capacity to demand.
 * *Virtual clusters:* SUSE Virtual Clusters provide teams with separate Kubernetes control planes on shared infrastructure. For details, see the link:https://documentation.suse.com/cloudnative/suse-virtual-clusters/latest/en/introduction.html[SUSE Virtual Clusters documentation].
 * *Platform management from one console:* Prime UI extensions bring virtualization, security, and observability into Rancher Manager. 
-* *Liz: The Rancher AI Assistant helps operators troubleshoot and take action from the Rancher Manager UI. It can run in air-gapped environments by using locally hosted models through Ollama. For details, see the link:https://documentation.suse.com/cloudnative/rancher-ai/latest/en/introduction.html[Liz documentation].
+* *Liz:* The Rancher AI Assistant helps operators troubleshoot and take action from the Rancher Manager UI. It can run in air-gapped environments by using locally hosted models through Ollama. For details, see the link:https://documentation.suse.com/cloudnative/rancher-ai/latest/en/introduction.html[Liz documentation].
 * *Support across the platform:* One subscription provides a central place to open support cases, built-in SUSE Customer Center (SCC) registration, and SLA-backed support from the team that builds the platform.
 
 [#_prime_features_and_flags]
@@ -447,7 +443,7 @@ The following table lists Prime capabilities. Confirm availability in the produc
 
 | All products | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry
 | RKE2 and K3s | `rke2-patcher` provides CVE patches for bundled components between releases
-| RKE2 and K3s | Up to five years of long-term support for {rancher-product-name} Prime and SUSE Rancher Suite
+| RKE2 and K3s | Up to five years of long-term support for {rancher-product-name} and SUSE Rancher Suite
 | Rancher Manager | SCC registration
 | Rancher Manager | SCIM identity provisioning
 | Rancher Manager | Cluster Autoscaler
