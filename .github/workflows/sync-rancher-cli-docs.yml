@@ -2,12 +2,16 @@ name: Sync Rancher CLI Commands Docs
 
 on:
   schedule:
-    # Runs every 6 hours
-    - cron: '0 */6 * * *'
+    # Runs daily at 06:00 UTC
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       tag:
         description: 'Optional specific rancher-cli tag (e.g., v0.1.0-beta.3). Leave blank for latest.'
+        required: false
+        type: string
+      docs_version:
+        description: 'Optional Rancher docs minor version (e.g., v2.16). Leave blank for all versions v2.16 and above.'
         required: false
         type: string
       include_prereleases:
@@ -29,18 +33,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Pandoc 3.9.0.1 via direct download
+        run: |
+          PANDOC_VERSION="3.9.0.1"
+          DEB_URL="https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb"
+          curl -fsSL -o pandoc.deb "${DEB_URL}"
+          echo "fbec6171aa4e96dd3c8c604e3ea30a9286cef8022397d0247c1fb64b7e5e8cee  pandoc.deb" | sha256sum -c -
+          sudo dpkg -i pandoc.deb
+          rm -f pandoc.deb
 
       - name: Fetch latest Rancher CLI release and update AsciiDoc
         id: sync
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_TAG: ${{ inputs.tag || '' }}
+          DOCS_VERSION: ${{ inputs.docs_version || '' }}
+          MIN_DOCS_VERSION: 'v2.16'
           INCLUDE_PRERELEASES: ${{ inputs.include_prereleases != false && 'true' || 'false' }}
-          DOC_FILES: |
-            versions/v2.16/modules/en/pages/rancher-admin/cli/rancher-cli.adoc
         run: |
-          bash scripts/sync-rancher-cli-commands.sh
+          python3 scripts/sync-rancher-cli-commands.py
 
       - name: Create or update Pull Request
         if: steps.sync.outputs.updated == 'true'
@@ -49,6 +62,7 @@ jobs:
           NEW_TAG: ${{ steps.sync.outputs.new_tag }}
           OLD_TAG: ${{ steps.sync.outputs.old_tag }}
           RELEASE_URL: ${{ steps.sync.outputs.release_url }}
+          UPDATED_FILES: ${{ steps.sync.outputs.updated_files }}
         run: |
           BRANCH="docs/sync-rancher-cli-${NEW_TAG}"
           git config user.name "github-actions[bot]"
@@ -61,8 +75,13 @@ jobs:
 
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
 
+          FILES_LIST=$(printf '%s\n' "$UPDATED_FILES" | tr ',' '\n' | sed 's/^/- `/' | sed 's/$/`/')
+
           BODY=$(cat <<EOF
           Automated update of the \`== Commands\` section in \`rancher-cli.adoc\` for [${NEW_TAG}](${RELEASE_URL}) (previous: \`${OLD_TAG}\`).
+
+          ### Updated Files
+          ${FILES_LIST}
 
           ### Checklist for Reviewers
           - Verify newly added commands have appropriate \`ifeval::["{build-type}" != "community"]\` wrappers if they are Rancher Prime-only features.
