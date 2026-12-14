@@ -22,7 +22,7 @@ Get started with {rancher-product-name} by preparing your subscription and infra
 
 [#_prime_overview]
 == {rancher-product-name} overview
-// Review
+
 {rancher-product-name} is a platform for running containers and virtual machines in data centers, public clouds, and edge locations. It uses the same open-source codebase as the community cloud-native projects.
 
 For enterprise production environments, {rancher-product-name} provides a validated software supply chain, extended support lifecycles, and direct support services from SUSE. A single subscription provides access to all platform components. SUSE distributes these components through Prime registries. You manage them from the Rancher Manager control plane. For more information about Prime capabilities, see <<_what_prime_adds,What Prime adds>>.
@@ -32,9 +32,6 @@ The platform consists of three architectural layers:
 * *Kubernetes engine:* Provides the underlying cluster runtime.
 * *Rancher Manager:* Manages identity, access, policy, and lifecycle operations across clusters.
 * *Platform services:* Extend cluster functionality by connecting directly to Rancher Manager.
-
-image::suse-rancher-prime-overview.png[]
-:alt: SUSE Rancher Prime overview diagram
 
 [#_deployment_overview]
 == Deployment overview
@@ -440,22 +437,22 @@ Prime capabilities, flags, and settings vary by product and release. The tables 
 * SUSE Observability: https://documentation.suse.com/en-us/cloudnative/suse-observability/[SUSE Observability overview]
 * SUSE Application Collection: https://docs.apps.rancher.io/[Application Collection documentation]
 
-[#_prime_capabilities_and_status]
-==== Prime capabilities and status
+[#_prime_capabilities]
+==== Prime capabilities
 // Review product names / remove section if not applicable
-The table lists the supplied Prime capabilities and their current status. Confirm status in the product documentation before you plan your deployment.
+The following table lists Prime capabilities. Confirm availability in the product documentation before you plan your deployment.
 
 |===
-| Product | Prime-only capability | Status
+| Product | Prime capability
 
-| All products | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry | Shipped
-| RKE2 and K3s | `rke2-patcher` provides CVE patches for bundled components between releases | Shipped
-| RKE2 and K3s | Up to five years of long-term support | Shipped for {rancher-product-name} Prime and SUSE Rancher Suite
-| Rancher Manager | SCC registration | Shipped
-| Rancher Manager | SCIM identity provisioning | Shipped
-| Rancher Manager | Cluster Autoscaler | Shipped
-| Rancher Manager | SUSE Virtual Clusters (K3k), providing native multi-tenant virtual Kubernetes control planes | Shipped
-| Rancher Manager | Rancher AI Assistant and SUSE MCP servers, an AI SRE crew that supports sovereign AI, multiple and custom AI agents | Shipped
+| All products | Signed images with software bills of materials (SBOMs) and provenance from a SUSE-managed registry
+| RKE2 and K3s | `rke2-patcher` provides CVE patches for bundled components between releases
+| RKE2 and K3s | Up to five years of long-term support for {rancher-product-name} Prime and SUSE Rancher Suite
+| Rancher Manager | SCC registration
+| Rancher Manager | SCIM identity provisioning
+| Rancher Manager | Cluster Autoscaler
+| Rancher Manager | SUSE Virtual Clusters (K3k), providing native multi-tenant virtual Kubernetes control planes
+| Rancher Manager | Rancher AI Assistant and SUSE MCP servers, an AI SRE crew that supports sovereign AI, multiple and custom AI agents
 |===
 
 Community and Prime builds of equivalent versions share the same security patch content. Prime adds supply chain attestation, patch service-level agreements (SLAs), extended lifecycle options, and supported delivery channels.
