@@ -105,8 +105,8 @@ Prime and Community products can use different distribution sources. Prime sourc
 | {xref-install-rancher}[Rancher Manager] | Prime Helm repository and Prime Registry for the chart and container image. Prime Artifacts URL for Rancher Manager air-gap release assets. | `rancher-stable` or `rancher-latest` Helm repository and Docker Hub
 | https://documentation.suse.com/cloudnative/rke2/latest/en/install/quickstart.html[RKE2] | Prime Artifacts URL for binaries and air-gap tarballs. Prime Registry for container images. | GitHub releases and the image registry listed in current RKE2 documentation
 | https://www.suse.com/suse-harvester/support-matrix/all-supported-versions/harvester-v1-9-x/[SUSE Virtualization] | Prime patch releases, version x.y.1 and later, through the Prime Registry | Harvester GitHub releases
-| https://documentation.suse.com/cloudnative/storage/1.12/en/longhorn-documentation.html[SUSE Storage] | SUSE Application Collection or the Prime repository, as specified in product documentation | Longhorn GitHub releases and charts
-| https://documentation.suse.com/cloudnative/security/5.6/en/overview.html[SUSE Security] | Prime Registry and Prime chart repository | NeuVector and Kubewarden charts
+| https://documentation.suse.com/cloudnative/storage/{longhorn-docs-version}/en/longhorn-documentation.html[SUSE Storage] | SUSE Application Collection or the Prime repository, as specified in product documentation | Longhorn GitHub releases and charts
+| https://documentation.suse.com/cloudnative/security/{neuvector-docs-version}/en/overview.html[SUSE Security] | Prime Registry and Prime chart repository | NeuVector and Kubewarden charts
 | https://documentation.suse.com/cloudnative/suse-observability/latest/en/classic.html[SUSE Observability] | Prime repository or SUSE Observability Hosted | Refer to current product documentation for available sources
 | https://docs.apps.rancher.io/[SUSE Application Collection] | `dp.apps.rancher.io` OCI registry; access token or service-account token | Not applicable
 |===
@@ -234,7 +234,7 @@ Use the setting that matches your RKE2 release:
 | April 2026 releases and earlier | `system-default-registry: <rancher-prime-registry-host>` | Uses the Prime registry for images.
 |===
 
-For current supported versions and installation options, follow the https://www.suse.com/suse-rancher/support-matrix[support matrix] and https://documentation.suse.com/cloudnative/rke2/latest/en/introduction.html[{rke2-product-name} documentation].
+For current supported versions and installation options, follow the https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-15-4/[support matrix] and https://documentation.suse.com/cloudnative/rke2/latest/en/introduction.html[{rke2-product-name} documentation].
 
 [#_verification_layer_1]
 === Verification procedures
@@ -415,7 +415,7 @@ Community projects provide the software. {rancher-product-name} adds trusted con
 * *Patches on your schedule:* Prime releases include maintenance updates and backports. These updates help keep your selected version production-ready. RKE2 can receive up to five years of long-term support.
 * *Enterprise identity integration:* Prime connects Rancher Manager to existing identity systems. This connection includes automated provisioning through System for Cross-domain Identity Management (SCIM). It also includes Lightweight Directory Access Protocol (LDAP) search for Active Directory Federation Services (ADFS) and Security Assertion Markup Language (SAML). Administrators can also hide local login.
 * *Cluster autoscaling:* Cluster Autoscaler adjusts cluster capacity to demand.
-* *Virtual clusters:* SUSE Virtual Clusters provide teams with separate Kubernetes control planes on shared infrastructure. For details, see the link:https://documentation.suse.com/cloudnative/suse-virtual-clusters/latest/en/introduction.html[SUSE Virtual Clusters documentation].
+* *Virtual clusters:* SUSE Virtual Clusters provide teams with separate Kubernetes control planes on shared infrastructure. For details, see the https://documentation.suse.com/cloudnative/suse-virtual-clusters/latest/en/introduction.html[SUSE Virtual Clusters documentation].
 * *Platform management from one console:* Prime UI extensions bring virtualization, security, and observability into Rancher Manager. 
 * *Liz:* The Rancher AI Assistant helps operators troubleshoot and take action from the Rancher Manager UI. It can run in air-gapped environments by using locally hosted models through Ollama. For details, see the link:https://documentation.suse.com/cloudnative/rancher-ai/latest/en/introduction.html[Liz documentation].
 * *Support across the platform:* One subscription provides a central place to open support cases, built-in SCC registration, and SLA-backed support from the team that builds the platform.
@@ -428,7 +428,7 @@ Prime capabilities, flags, and settings vary by product and release. The tables 
 * Rancher Manager: {xref-prime-overview}[{rancher-product-name} overview]
 * RKE2 and K3s: https://documentation.suse.com/cloudnative/rke2/latest/en/prime-tools/rke2-patcher.html[Prime tools]
 * SUSE Virtualization: https://documentation.suse.com/cloudnative/virtualization/{harvester-docs-version}/en/integrations/rancher/virtualization-management.html[Virtualization management]
-* SUSE Storage: https://documentation.suse.com/cloudnative/rancher-manager/v2.15/en/cluster-admin/manage-clusters/persistent-storage/dynamically-provision-new-storage.html[Dynamic provisioning]
+* SUSE Storage: https://documentation.suse.com/cloudnative/storage/{longhorn-docs-version}/en/rancher.html[Dynamic provisioning]
 * SUSE Security: https://documentation.suse.com/cloudnative/security/{neuvector-docs-version}/en/compliance.html#_sample_helm_installation_with_prime_compliance[Prime compliance installation]
 * SUSE Observability: https://documentation.suse.com/en-us/cloudnative/suse-observability/[SUSE Observability overview]
 * SUSE Application Collection: https://docs.apps.rancher.io/[Application Collection documentation]
