@@ -163,5 +163,5 @@ When you configure OpenLDAP for user and group search with Okta or Shibboleth, t
 * You can change these attributes while the provider is enabled.
 
 ifeval::["{build-type}" != "community"]
-The same rules apply when you configure OpenLDAP for user and group search with AD FS.
+The same rules apply when you xref:rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/rancher-for-ms-adfs.adoc#_ad_fs_with_openldap_search[configure OpenLDAP] for user and group search with AD FS.
 endif::[]
