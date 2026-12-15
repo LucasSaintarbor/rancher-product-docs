@@ -204,13 +204,13 @@ ifeval::["{build-type}" != "community"]
 | `Active`
 | GA
 | v2.16
-| Available only in SUSE Rancher Prime.
+| Available only in {rancher-product-name}.
 
 | `multiple-auth-provider-cross`
 | `Disabled`
 | GA
 | v2.16
-| Available only in SUSE Rancher Prime.
+| Available only in {rancher-product-name}.
 endif::[]
 
 | `node-shell`

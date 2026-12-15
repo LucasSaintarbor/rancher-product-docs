@@ -172,7 +172,10 @@ EOF
 ----
 
 ifeval::["{build-type}" != "community"]
-NOTE: With several authentication providers, the principal ID of a configuration with a custom name starts with the configuration name. For example, `keycloak-2_user://user`.
+[NOTE]
+====
+With several authentication providers, the principal ID of a configuration with a custom name starts with the configuration name. For example, `keycloak-2_user://user`.
+====
 endif::[]
 
 Create a projectroletemplatebinding for each role you want to assign to the project member.

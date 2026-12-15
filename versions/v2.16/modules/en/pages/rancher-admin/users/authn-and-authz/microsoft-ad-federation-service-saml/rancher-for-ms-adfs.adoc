@@ -14,7 +14,10 @@ endif::[]
 
 After you complete {xref-ms-adfs-for-rancher}[Configuring Microsoft AD FS for Rancher], enter your Active Directory Federation Service (AD FS) information into Rancher so that AD FS users can authenticate with {rancher-product-name}.
 
-NOTE: The Rancher URLs on this page contain the default configuration name, `adfs`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `adfs`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 [NOTE]
 .Important Notes For Configuring Your ADFS Server:

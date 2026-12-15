@@ -180,7 +180,10 @@ rules:
 ----
 
 ifeval::["{build-type}" != "community"]
-NOTE: With several authentication providers, the principal ID of a configuration with a custom name starts with the configuration name. For example, `github-2_user://098`.
+[NOTE]
+====
+With several authentication providers, the principal ID of a configuration with a custom name starts with the configuration name. For example, `github-2_user://098`.
+====
 endif::[]
 
 When you troubleshoot impersonation issues, check whether these resources exist for the user, and whether the rules in the cluster role look similar to the above. For example:

@@ -18,7 +18,10 @@ endif::[]
 
 If your organization uses Shibboleth Identity Provider (IdP) for user authentication, you can configure {rancher-product-name} to allow your users to log in to Rancher using their Shibboleth credentials.
 
-NOTE: The Rancher URLs on this page contain the default configuration name, `shibboleth`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `shibboleth`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 In this configuration, when Rancher users log in, they will be redirected to the Shibboleth IdP to enter their credentials. After authentication, they will be redirected back to the Rancher UI.
 

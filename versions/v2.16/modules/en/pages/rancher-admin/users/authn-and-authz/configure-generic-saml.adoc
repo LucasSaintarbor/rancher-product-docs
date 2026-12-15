@@ -14,7 +14,10 @@ endif::[]
 
 The Generic Security Assertion Markup Language (SAML) authentication provider lets users log in to {rancher-product-name}. They can use credentials from any SAML 2.0 Identity Provider (IdP). 
 
-NOTE: The Rancher URLs on this page contain the default configuration name, `genericsaml`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `genericsaml`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 Use it when your IdP has no dedicated provider in {rancher-product-name}, for example Auth0, Google Workspace or CA Siteminder. 
 
