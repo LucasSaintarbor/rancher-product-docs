@@ -1,9 +1,9 @@
 = 2. Configuring {rancher-product-name} for Microsoft AD FS
 :description: Configure to use Microsoft AD FS so that AD FS users can authenticate to Rancher
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-10
 :page-revdate: {revdate}
-:page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-microsoft-ad-federation-service-saml/configure-rancher-for-ms-adfs.adoc 
+:page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-microsoft-ad-federation-service-saml/configure-rancher-for-ms-adfs.adoc
 :page-product-path: rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/rancher-for-ms-adfs.adoc
 ifeval::["{build-type}" != "community"]
 :xref-ms-adfs-for-rancher: xref:rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/ms-adfs-for-rancher.adoc
@@ -90,6 +90,46 @@ You can generate a certificate using an openssl command. For example:
 ----
 openssl req -x509 -newkey rsa:2048 -keyout myservice.key -out myservice.cert -days 365 -nodes -subj "/CN=myservice.example.com"
 ----
+
+ifeval::["{build-type}" != "community"]
+[#_ad_fs_with_openldap_search]
+== AD FS with OpenLDAP Search
+
+You can add an external OpenLDAP server to AD FS so that {rancher-product-name} can search for users and groups. {rancher-product-name} then shows users and groups from the OpenLDAP server when you assign permissions. This includes groups that the signed-in user does not belong to. This feature is not available in Rancher Community.
+
+[#_openldap_prerequisites]
+=== OpenLDAP Prerequisites
+
+AD FS requires an external OpenLDAP server. Before you configure search, prepare the following items:
+
+* An OpenLDAP server that {rancher-product-name} can reach over the network.
+* A dedicated bind account (also called a service account) with read-only access to users and groups under the configured search base. Do not use an administrator account or a personal account.
+* The CA certificate in PEM format, including any intermediate certificates, if the server uses a self-signed certificate or an unrecognized certificate authority. Provide this certificate during the configuration so that {rancher-product-name} can validate the certificate chain.
+
+[CAUTION]
+.Security Considerations
+====
+{rancher-product-name} uses the OpenLDAP service account for all searches. Users see all users and groups that the service account can view, regardless of their individual SAML permissions.
+====
+
+[#_configuring_openldap_search_in_rancher]
+=== Configuring OpenLDAP Search in Rancher
+
+Configure the OpenLDAP server, user, and group settings in the AD FS provider. Nested group membership is not available.
+
+Before you proceed, familiarize yourself with xref:rancher-admin/users/authn-and-authz/authn-and-authz.adoc#_external_authentication_configuration_and_principal_users[external authentication configuration and principal users].
+
+. Sign in to {rancher-product-name} as a local user with the xref:rancher-admin/users/authn-and-authz/manage-role-based-access-control-rbac/global-permissions.adoc[administrator] role (the local principal).
+. In the top left corner, click *☰ > Users & Authentication*.
+. In the left navigation menu, click *Auth Provider*.
+. Click *ADFS* or, if SAML is already configured, *Edit Config*.
+. Under *User and Group Search*, select *Configure an OpenLDAP server*.
+. Complete the OpenLDAP server, user, and group settings. For help with each field, see the xref:rancher-admin/users/authn-and-authz/openldap/reference.adoc[OpenLDAP configuration reference].
+
+As with other SAML providers, {rancher-product-name} takes principal IDs from the SAML assertion. Set the *User Identifier Attribute* and *Group Identifier Attribute* as described in xref:rancher-admin/users/authn-and-authz/openldap/reference.adoc#_identifier_attributes_with_okta_and_shibboleth[Identifier Attributes with Okta and Shibboleth].
+
+If the connection test fails, check the service account credentials and the search base. The {rancher-product-name} logs and debug logs can help you find the cause. For more information, see xref:observability/logging/troubleshooting.adoc[].
+endif::[]
 
 [#_configuring_saml_single_logout_slo]
 == Configuring SAML Single Logout (SLO)

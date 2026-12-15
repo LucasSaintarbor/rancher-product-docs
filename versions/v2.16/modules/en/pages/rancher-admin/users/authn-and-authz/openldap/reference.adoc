@@ -1,7 +1,7 @@
 = OpenLDAP Configuration Reference
 :description: Configure OpenLDAP server parameters by entering the address, port, and protocol, setting the user and group search base, and customizing schema mappings
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-16
+:revdate: 2026-12-10
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-openldap/openldap-config-reference.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/openldap/reference.adoc
@@ -161,3 +161,7 @@ When you configure OpenLDAP for user and group search with Okta or Shibboleth, t
 * The *Group Identifier Attribute* must contain the same value that the identity provider sends in the *Groups Field*.
 * If a field is empty, {rancher-product-name} uses the *Login Attribute* for users and the *Group DN Attribute* for groups.
 * You can change these attributes while the provider is enabled.
+
+ifeval::["{build-type}" != "community"]
+The same rules apply when you xref:rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/rancher-for-ms-adfs.adoc#_ad_fs_with_openldap_search[configure OpenLDAP] for user and group search with AD FS.
+endif::[]
