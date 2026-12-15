@@ -317,11 +317,15 @@ helm install rancher rancher-prime/rancher \
   --set hostname=<rancher-hostname>
 ----
 +
-. If you use the authenticated server image location, append this option to the `helm install` command:
+. If you use the authenticated server image location, use this command instead:
 +
 [,sh]
 ----
---set 'imagePullSecrets[0].name=rancher-prime-registry'
+helm install rancher rancher-prime/rancher \
+  --namespace cattle-system \
+  --set hostname=<rancher-hostname> \
+  --set image.repository=rancher/authenticated/rancher/rancher-server \
+  --set 'imagePullSecrets[0].name=rancher-prime-registry'
 ----
 
 [#_verification_layer_2]
