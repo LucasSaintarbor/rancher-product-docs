@@ -1,7 +1,7 @@
 = Feature Flags
 :description: Feature flags let users enable or disable optional features, experimental tools, and legacy options in Rancher, such as managing cluster roles
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-11
+:revdate: 2026-12-15
 :page-revdate: {revdate}
 :page-community-path: getting-started/installation-and-upgrade/installation-references/feature-flags.adoc 
 :page-product-path: installation-and-upgrade/references/feature-flags.adoc
@@ -85,8 +85,12 @@ You can enable this feature on a per-cluster basis. For more information, please
 
 * `multi-cluster-management`: Allows multi-cluster provisioning and management of Kubernetes clusters. This flag can only be set at install time. It can't be enabled or disabled later.
 ifeval::["{build-type}" != "community"]
-* `multiple-auth-providers`: Allows you to enable more than one authentication provider at the same time, including several configurations of the same provider type. If you deactivate this flag, providers that are already enabled keep working, but you cannot enable another external provider while one is enabled. This flag is available only in SUSE Rancher Prime and is enabled by default. See https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
-* `multiple-auth-provider-cross`: By default, a search for users and groups returns results from the provider of the searching user and from the local provider. With this flag, searches return results from all enabled providers. Rancher resolves these results from users who logged in at least once. This flag is available only in SUSE Rancher Prime and is disabled by default. See https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
+* `multiple-auth-providers`: Allows you to enable more than one authentication provider at the same time, including several configurations of the same provider type. If you deactivate this flag, providers that are already enabled keep working, but you cannot enable another external provider while one is enabled. This flag is available only in SUSE Rancher Prime and is enabled by default.
+// FIXME: uncomment when scc.suse.com gets updated
+//See https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
+* `multiple-auth-provider-cross`: By default, a search for users and groups returns results from the provider of the searching user and from the local provider. With this flag, searches return results from all enabled providers. Rancher resolves these results from users who logged in at least once. This flag is available only in SUSE Rancher Prime and is disabled by default.
+// FIXME: uncomment when scc.suse.com gets updated
+//See https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
 endif::[]
 * `node-shell`: Enables the Rancher node shell feature, which allows users to SSH into provisioned cluster nodes directly from the Rancher UI.
 * `pod-shell`: Enables the Rancher pod shell feature, which allows users to execute shell commands inside pods directly from the Rancher UI.

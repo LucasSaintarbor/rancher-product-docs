@@ -1,7 +1,7 @@
 = Configuring Authentication
 :description: Configure authentication methods like Active Directory, LDAP, GitHub, and others using the links provided
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-11
+:revdate: 2026-12-15
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config/index.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/authn-and-authz.adoc
@@ -106,7 +106,8 @@ On this page, you can:
 ifeval::["{build-type}" != "community"]
 {rancher-product-name} lets you enable more than one external authentication provider at the same time, including several configurations of the same provider type. Users select a provider on the login page. {rancher-product-name} keeps users, groups, access settings, and role bindings separate for each configuration.
 
-For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
+// FIXME: uncomment when scc.suse.com gets updated
+//For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
 endif::[]
 ifeval::["{build-type}" == "community"]
 {rancher-product-name} allows one enabled external authentication provider at a time. To use a different provider, disable the current provider first. The *Add provider* button is available only when no external provider is enabled. When you create a configuration, you can enter a name for it. The name becomes part of the principal IDs of its users and groups.

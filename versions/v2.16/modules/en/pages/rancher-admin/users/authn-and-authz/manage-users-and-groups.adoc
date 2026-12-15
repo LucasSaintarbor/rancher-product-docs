@@ -1,7 +1,7 @@
 = Users and Groups
 :description: Manage users and groups to control access to Rancher resources by adding them to clusters and projects with specific permissions
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-11
+:revdate: 2026-12-15
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config/manage-users-and-groups.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/manage-users-and-groups.adoc
@@ -46,7 +46,8 @@ ifeval::["{build-type}" != "community"]
 
 If the same user name exists in two configurations, {rancher-product-name} creates two separate users. Role bindings of one user do not apply to the other.
 
-For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
+// FIXME: uncomment when scc.suse.com gets updated
+//For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
 endif::[]
 
 [#_user_information]
