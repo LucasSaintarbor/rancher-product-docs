@@ -1,6 +1,6 @@
 = アダプターのインストール
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-24
+:revdate: 2026-12-16
 :page-revdate: {revdate}
 :community-path: integrations-in-rancher/cloud-marketplace/aws-cloud-marketplace/install-adapter.adoc 
 :product-path: installation-and-upgrade/hosted-kubernetes/cloud-marketplace/aws/install-adapter.adoc
@@ -30,6 +30,9 @@ CSPアダプターの異なるバージョンは、特定のRancherのバージ�
 | Rancherのバージョン | アダプターのバージョン
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+| v2.15.5
+| v110.0.1+up10.0.1
+
 | v2.15.4
 | v110.0.1+up10.0.1
 
