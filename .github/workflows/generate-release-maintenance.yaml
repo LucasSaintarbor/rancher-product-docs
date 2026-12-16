@@ -66,8 +66,14 @@ jobs:
           ref: ${{ env.BASE_BRANCH }}
 
       - name: Generate Release Maintenance
+        env:
+          # Lets the script call api.github.com with the higher authenticated rate limit.
+          # It is only used for read access to public repositories.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ./scripts/release-maintenance.sh -v "$VERSION" -d "$DATE" --prime "$PRIME" --community "$COMMUNITY"
+          # The notes file is outside the checkout so that "git add ." cannot commit it.
+          NOTES_FILE="$RUNNER_TEMP/notes.md" \
+            ./scripts/release-maintenance.sh -v "$VERSION" -d "$DATE" --prime "$PRIME" --community "$COMMUNITY"
 
       - name: Load App Credentials from Vault
         uses: rancher-eio/read-vault-secrets@282ca339e6cd3a2dd7ad92448b9389de9c88222a # main
@@ -99,6 +105,12 @@ jobs:
           CMD_EXECUTED="./scripts/release-maintenance.sh -v \"$VERSION\" -d \"$DATE\" --prime \"$PRIME\" --community \"$COMMUNITY\""
 
           PR_BODY="Automated release maintenance updates for version $VERSION."$'\n'"Command executed: \`$CMD_EXECUTED\`"
+
+          # Show where the component versions came from, if the script wrote notes (v2.16 and later)
+          NOTES_FILE="$RUNNER_TEMP/notes.md"
+          if [[ -s "$NOTES_FILE" ]]; then
+            PR_BODY="$PR_BODY"$'\n\n'"Component versions:"$'\n\n'"$(cat "$NOTES_FILE")"
+          fi
 
           # Search for the release maintenance issue
           IS_FORK=$(gh repo view "${{ github.repository }}" --json isFork --jq '.isFork')
