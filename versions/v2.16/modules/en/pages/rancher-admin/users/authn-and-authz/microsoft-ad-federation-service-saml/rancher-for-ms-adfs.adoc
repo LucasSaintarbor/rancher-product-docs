@@ -1,7 +1,7 @@
 = 2. Configuring {rancher-product-name} for Microsoft AD FS
 :description: Configure to use Microsoft AD FS so that AD FS users can authenticate to Rancher
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-10
+:revdate: 2026-12-11
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-microsoft-ad-federation-service-saml/configure-rancher-for-ms-adfs.adoc
 :page-product-path: rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/rancher-for-ms-adfs.adoc
@@ -15,6 +15,11 @@ endif::[]
 After you complete {xref-ms-adfs-for-rancher}[Configuring Microsoft AD FS for Rancher], enter your Active Directory Federation Service (AD FS) information into Rancher so that AD FS users can authenticate with {rancher-product-name}.
 
 [NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `adfs`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
+
+[NOTE]
 .Important Notes For Configuring Your ADFS Server:
 ====
 
@@ -26,7 +31,7 @@ After you complete {xref-ms-adfs-for-rancher}[Configuring Microsoft AD FS for Ra
 
 . In the top left corner, click *☰ > Users & Authentication*.
 . In the left navigation menu, click *Auth Provider*.
-. Click *ADFS*.
+. Click *Add provider*, then select *ADFS*.
 . Complete the *Configure AD FS Account* form. Microsoft AD FS lets you specify an existing Active Directory (AD) server. The <<_configuration,configuration section below>> describe how you can map AD attributes to fields within Rancher.
 . After you complete the *Configure AD FS Account* form, click *Enable*.
 +

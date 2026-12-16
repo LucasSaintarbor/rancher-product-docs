@@ -1,12 +1,17 @@
 = Configure PingIdentity (SAML)
 :description: Configure Rancher to allow users to log in with Ping Identity via SAML by specifying the Entity ID, API host, and certificate
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-11
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config/configure-pingidentity.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/configure-pingidentity.adoc
 
 If your organization uses Ping Identity Provider (IdP) for user authentication, you can configure {rancher-product-name} to allow your users to log in using their IdP credentials.
+
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `ping`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 ____
 *Prerequisites:*
@@ -21,7 +26,7 @@ ____
 
 . In the top left corner, click *☰ > Users & Authentication*.
 . In the left navigation menu, click *Auth Provider*.
-. Click *Ping Identity*.
+. Click *Add provider*, then select *Ping Identity*.
 . Complete the *Configure a Ping Account* form. Ping IdP lets you specify what data store you want to use. You can either add a database or use an existing ldap server. For example, if you select your Active Directory (AD) server, the examples below describe how you can map AD attributes to fields within Rancher.
  .. *Display Name Field*: Enter the AD attribute that contains the display name of users (example: `displayName`).
  .. *User Name Field*: Enter the AD attribute that contains the user name/given name (example: `givenName`).
