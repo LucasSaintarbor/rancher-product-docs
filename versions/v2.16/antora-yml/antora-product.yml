@@ -1,7 +1,6 @@
 name: rancher-manager
 title: SUSE® Rancher Manager
 version: v2.16
-prerelease: (Unreleased)
 start_page: en:about-rancher/what-is-rancher.adoc
 nav: 
 - modules/en/nav.adoc
