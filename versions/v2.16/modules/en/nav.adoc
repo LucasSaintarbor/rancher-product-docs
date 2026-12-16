@@ -2,6 +2,7 @@
 * About Rancher
 ** xref:about-rancher/what-is-rancher.adoc[]
 ** xref:about-rancher/prime.adoc[]
+** xref:about-rancher/getting-started-prime.adoc[]
 ** xref:about-rancher/overview.adoc[]
 ** xref:about-rancher/architecture/architecture.adoc[]
 *** xref:about-rancher/architecture/recommendations.adoc[]
