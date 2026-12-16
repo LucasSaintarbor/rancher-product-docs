@@ -3,7 +3,7 @@
 ifeval::["{build-type}" != "srfa"]
 :page-languages: [en, zh]
 endif::[]
-:revdate: 2026-11-24
+:revdate: 2026-12-16
 :page-revdate: {revdate}
 :page-community-path: faq/deprecated-features.adoc 
 :page-product-path: faq/deprecated-features.adoc
@@ -20,6 +20,9 @@ Rancher will publish deprecated features as part of the https://github.com/ranch
 | Patch Version | Release Date
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+| https://github.com/rancher/rancher/releases/tag/v2.13.13[2.13.13]
+| 2026-12-16
+
 | https://github.com/rancher/rancher/releases/tag/v2.13.12[2.13.12]
 | 2026-11-24
 
