@@ -1,5 +1,6 @@
 * xref:release-notes.adoc[Release Notes]
 ifeval::["{build-type}" != "srfa"]
+** xref:release-notes/v2.15.5.adoc[]
 ** xref:release-notes/v2.15.4.adoc[]
 ** xref:release-notes/v2.15.3.adoc[]
 ** xref:release-notes/v2.15.2.adoc[]
