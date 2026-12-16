@@ -1,5 +1,6 @@
 * xref:release-notes.adoc[Release Notes]
 ifeval::["{build-type}" != "community"]
+** xref:release-notes/v2.12.17.adoc[]
 ** xref:release-notes/v2.12.16.adoc[]
 ** xref:release-notes/v2.12.15.adoc[]
 ** xref:release-notes/v2.12.14.adoc[]
