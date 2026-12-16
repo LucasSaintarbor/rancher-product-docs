@@ -1,7 +1,7 @@
 site:
   title: SUSE® Rancher Manager
   url: /
-  start_page: v2.15@rancher-manager:en:about-rancher/what-is-rancher.adoc
+  start_page: v2.16@rancher-manager:en:about-rancher/what-is-rancher.adoc
   robots: disallow
 content:
   sources: 
