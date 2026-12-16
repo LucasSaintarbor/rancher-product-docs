@@ -1,6 +1,6 @@
 = Port Requirements
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-16
 :page-revdate: {revdate}
 :page-community-path: getting-started/installation-and-upgrade/installation-requirements/port-requirements.adoc 
 :page-product-path: installation-and-upgrade/requirements/port-requirements.adoc
@@ -117,7 +117,7 @@ a| * K3s server and agent nodes
 | TCP
 | 443
 | registry.suse.com
-| Out-of-band chart updates for charts released after Rancher v2.16.0
+| Out-of-band chart updates for charts released after Rancher v2.16
 
 | TCP
 | 2376
@@ -249,7 +249,7 @@ a| * Hosted/Registered Kubernetes
 | TCP
 | 443
 | registry.suse.com
-| Out-of-band chart updates for charts released after Rancher v2.16.0
+| Out-of-band chart updates for charts released after Rancher v2.16
 
 | TCP
 | 2376
