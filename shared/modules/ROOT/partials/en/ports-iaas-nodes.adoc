@@ -13,7 +13,13 @@
 |
 3+| 22 TCP
 |
+ifndef::chart-registry-egress[]
 .2+| git.rancher.io
+endif::[]
+ifdef::chart-registry-egress[]
+.2+| git.rancher.io +
+registry.suse.com ^(6)^
+endif::[]
 
 // Row 2
 |
@@ -27,7 +33,12 @@
 |
 |
 .5+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(6)^
+endif::[]
 
 // Row 4
 | 2380 TCP
@@ -58,7 +69,12 @@
 |
 |
 .7+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(6)^
+endif::[]
 
 // Row 9
 | 2380 TCP
@@ -99,7 +115,12 @@
 | 6443 TCP
 |
 .4+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(6)^
+endif::[]
 
 // Row 16
 3+| 8472 UDP
@@ -159,5 +180,11 @@
 2. Required to fetch Rancher chart library. +
 3. Only without external load balancer in front of Rancher. +
 4. Local traffic to the node itself (not across nodes). +
+ifndef::chart-registry-egress[]
 5. Only if Authorized Cluster Endpoints are activated.
+endif::[]
+ifdef::chart-registry-egress[]
+5. Only if Authorized Cluster Endpoints are activated. +
+6. Required for out-of-band chart updates released after Rancher v2.16.0.
+endif::[]
 |===

@@ -12,7 +12,13 @@
 | Kubernetes API +
 Endpoint Port ^(2)^
 |
+ifndef::chart-registry-egress[]
 .3+| git.rancher.io
+endif::[]
+ifdef::chart-registry-egress[]
+.3+| git.rancher.io +
+registry.suse.com ^(8)^
+endif::[]
 
 // Row 2
 | 8443 TCP
@@ -27,7 +33,12 @@ Endpoint Port ^(2)^
 | 443 TCP ^(4)(5)^
 |
 | 443 TCP ^(5)^
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(8)^
+endif::[]
 
 // Row 5
 | Kubernetes API Clients
@@ -52,5 +63,11 @@ Endpoint Port ^(2)^
 4. Only without external load balancer. +
 5. From worker nodes. +
 6. For direct access to the Kubernetes API without Rancher. +
+ifndef::chart-registry-egress[]
 7. Usually Ingress backed by infrastructure load balancer and/or nodeport.
+endif::[]
+ifdef::chart-registry-egress[]
+7. Usually Ingress backed by infrastructure load balancer and/or nodeport. +
+8. Required for out-of-band chart updates released after Rancher v2.16.0.
+endif::[]
 |===

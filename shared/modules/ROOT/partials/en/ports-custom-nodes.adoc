@@ -15,7 +15,13 @@
 |
 |
 |
+ifndef::chart-registry-egress[]
 | git.rancher.io
+endif::[]
+ifdef::chart-registry-egress[]
+| git.rancher.io +
+registry.suse.com ^(7)^
+endif::[]
 
 // Row 2
 .6+| etcd Plane Nodes
@@ -24,7 +30,12 @@
 |
 |
 .5+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(7)^
+endif::[]
 
 // Row 3
 | 2380 TCP
@@ -60,7 +71,12 @@
 |
 |
 .7+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(7)^
+endif::[]
 
 // Row 9
 | 2380 TCP
@@ -106,7 +122,12 @@
 | 6443 TCP
 |
 .4+| 443 TCP
+ifndef::chart-registry-egress[]
 |
+endif::[]
+ifdef::chart-registry-egress[]
+| registry.suse.com ^(7)^
+endif::[]
 
 // Row 17
 3+| 8472 UDP
@@ -172,5 +193,11 @@
 3. Only without external load balancer in front of Rancher. +
 4. Local traffic to the node itself (not across nodes), if you've enabled optional features such as Rancher Monitoring. +
 5. Only if Authorized Cluster Endpoints are activated. +
+ifndef::chart-registry-egress[]
 6. Only if using Overlay mode on Windows cluster.
+endif::[]
+ifdef::chart-registry-egress[]
+6. Only if using Overlay mode on Windows cluster. +
+7. Required for out-of-band chart updates released after Rancher v2.16.0.
+endif::[]
 |===
