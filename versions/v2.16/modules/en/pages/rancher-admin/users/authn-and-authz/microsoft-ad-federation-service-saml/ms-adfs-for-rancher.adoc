@@ -1,7 +1,7 @@
 = 1. Configuring Microsoft AD FS for {rancher-product-name}
 :description: Configure Microsoft AD FS for Rancher by adding it as a relying party trust using the AD FS Management console to enter service URLs and select the AD FS
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-07-14
+:revdate: 2026-12-11
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-microsoft-ad-federation-service-saml/configure-ms-adfs-for-rancher.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/ms-adfs-for-rancher.adoc
@@ -13,6 +13,11 @@ ifeval::["{build-type}" == "community"]
 endif::[]
 
 Before you configure Rancher to support Active Directory Federation Service (AD FS), you must add Rancher as a https://docs.microsoft.com/en-us/windows-server/identity/ad-fs/technical-reference/understanding-key-ad-fs-concepts[relying party trust] in AD FS.
+
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `adfs`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 . Log into your AD server as an administrative user.
 . Open the *AD FS Management* console. Select *Add Relying Party Trust..*. from the *Actions* menu and click *Start*.

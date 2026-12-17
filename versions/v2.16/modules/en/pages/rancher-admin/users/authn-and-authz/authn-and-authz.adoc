@@ -1,7 +1,7 @@
 = Configuring Authentication
 :description: Configure authentication methods like Active Directory, LDAP, GitHub, and others using the links provided
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-15
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config/index.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/authn-and-authz.adoc
@@ -84,6 +84,37 @@ The Rancher authentication proxy integrates with the following external authenti
 | {xref-configure-generic-saml}[Generic (SAML)]
 |===
 
+[#_the_auth_provider_page]
+== The Auth Provider Page
+
+The *Auth Provider* page lists the external providers that you configured. A separate *Local Authentication* section shows the status of local authentication. To open the page, click *☰ > Users & Authentication*, then click *Auth Provider*.
+
+On this page, you can:
+
+* Add a provider. Click *Add provider*, then search for the provider or filter the list by protocol.
+* Open a configured provider to view its connection details and to edit its authorized users and groups.
+* Click *Edit Config* to change the settings of a provider.
+* Disable a provider. {rancher-product-name} asks you to acknowledge the effects first.
+* Open the local users list and the login screen branding settings from the *Local Authentication* section.
+* Hide local login from the *Local Authentication* section. {rancher-product-name} asks you to acknowledge the risk before it hides local login, and it shows recovery guidance while local login is hidden.
+
+{rancher-product-name} does not let you disable the last enabled external provider while local login is hidden.
+
+[#_multiple_authentication_providers]
+== Multiple Authentication Providers
+
+ifeval::["{build-type}" != "community"]
+{rancher-product-name} lets you enable more than one external authentication provider at the same time, including several configurations of the same provider type. Users select a provider on the login page. {rancher-product-name} keeps users, groups, access settings, and role bindings separate for each configuration.
+
+// FIXME: uncomment when scc.suse.com gets updated
+//For details, see https://scc.suse.com/rancher-docs/rancherprime/latest/en/suse-rancher-prime/configure-multiple-auth-providers.html[Configuring multiple authentication providers].
+endif::[]
+ifeval::["{build-type}" == "community"]
+{rancher-product-name} allows one enabled external authentication provider at a time. To use a different provider, disable the current provider first. The *Add provider* button is available only when no external provider is enabled. When you create a configuration, you can enter a name for it. The name becomes part of the principal IDs of its users and groups.
+
+SUSE Rancher Prime can run several external authentication providers at the same time.
+endif::[]
+
 [#_users_and_groups]
 == Users and Groups
 
@@ -126,6 +157,7 @@ To set the Rancher access level for users in the authorization service, follow t
 
 . In the upper left corner, click *☰ > Users & Authentication*.
 . In the left navigation bar, click *Auth Provider*.
+. To configure a new provider, click *Add provider* and complete the form. To change an existing provider, open it from the list and click *Edit Config*.
 . After setting up the configuration details for an auth provider, use the *Site Access* options to configure the scope of user authorization. The table above explains the access level for each option.
 . Optional: If you choose an option other than *Allow any valid Users,* you can add users to the list of authorized users and organizations by searching for them in the text field that appears.
 . Click *Save*.
@@ -193,14 +225,24 @@ When you disable an auth provider, Rancher deletes all resources associated with
 * Global role bindings.
 * Cluster role template bindings.
 * Project role template bindings.
+* Tokens issued through the provider.
+* The principals of the provider on each user.
 * External users associated with the provider, but who never logged in as local users to Rancher.
 
-As this operation may lead to a loss of many resources, you may want to add a safeguard on the provider. To ensure that this cleanup process doesn't run when the auth provider is disabled, add a special annotation to the corresponding auth config.
+{rancher-product-name} asks you to acknowledge these effects before it disables the provider.
+
+ifeval::["{build-type}" != "community"]
+If you enabled several configurations, {rancher-product-name} deletes only the resources of the configuration that you disable. The other configurations are not affected.
+endif::[]
+
+As this operation may lead to a loss of many resources, you may want to add a safeguard on the provider. To ensure that this cleanup process doesn't run when the auth provider is disabled, add a special annotation to the corresponding auth config. The auth config exists only after you configure the provider, so add the annotation after you configure it.
 
 ifeval::["{build-type}" != "srfa"]
 For example, to add a safeguard to the Microsoft Entra ID provider, annotate the `azuread` authconfig object:
 
 `kubectl annotate --overwrite authconfig azuread management.cattle.io/auth-provider-cleanup='user-locked'`
+
+For a configuration with a custom name, such as `github-2`, replace `azuread` with the name of that configuration.
 endif::[]
 
 {rancher-product-name} won't perform cleanup until you set the annotation to `unlocked`.

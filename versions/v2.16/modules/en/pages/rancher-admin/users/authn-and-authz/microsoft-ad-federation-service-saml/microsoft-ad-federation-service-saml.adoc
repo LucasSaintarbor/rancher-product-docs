@@ -1,7 +1,7 @@
 = Configuring Microsoft Active Directory Federation Service (SAML)
 :description: Configure Microsoft Active Directory Federation Service (SAML) to allow user authentication in Rancher
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-10
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/configure-microsoft-ad-federation-service-saml/index.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/microsoft-ad-federation-service-saml/microsoft-ad-federation-service-saml.adoc
@@ -44,6 +44,10 @@ Setting up Microsoft AD FS with Rancher Server requires configuring AD FS on you
 * When adding users, the exact user IDs (i.e. `UID Field`) must be entered correctly. As you type the user ID, there will be no search for other  user IDs that may match.
 * When adding groups, you must select the group from the drop-down that is next to the text box. {rancher-product-name} assumes that any input from the text box is a user.
 * The group drop-down shows only the groups that you are a member of. However, if you have Administrator permissions, you can join a group that you are not a member of.
+
+ifeval::["{build-type}" != "community"]
+If you configure an OpenLDAP server for user and group search, these caveats do not apply. For more information, see {xref-rancher-for-ms-adfs}#_ad_fs_with_openldap_search[AD FS with OpenLDAP Search].
+endif::[]
 ====
 
 [#__xref_ms_adfs_for_rancher_next_configuring_microsoft_ad_fs_for_rancher]

@@ -1,7 +1,7 @@
 = Communicating with Downstream User Clusters
 :description: Learn how Rancher communicates with downstream user clusters using authentication proxy, cluster agents, and system agent
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-11-25
 :page-revdate: {revdate}
 :page-community-path: reference-guides/rancher-manager-architecture/communicating-with-downstream-user-clusters.adoc 
 :page-product-path: about-rancher/architecture/communicating-with-downstream-clusters.adoc
@@ -178,6 +178,13 @@ rules:
   verbs:
   - impersonate
 ----
+
+ifeval::["{build-type}" != "community"]
+[NOTE]
+====
+With several authentication providers, the principal ID of a configuration with a custom name starts with the configuration name. For example, `github-2_user://098`.
+====
+endif::[]
 
 When you troubleshoot impersonation issues, check whether these resources exist for the user, and whether the rules in the cluster role look similar to the above. For example:
 

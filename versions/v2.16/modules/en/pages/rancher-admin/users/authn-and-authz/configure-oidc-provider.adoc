@@ -1,7 +1,7 @@
 = Configure Rancher as an OIDC provider
 :description: Configure Rancher as an OIDC provider to manage access to external applications using centralized authentication and role-based access control
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-11
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/advanced-user-guides/configure-oidc-provider.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/configure-oidc-provider.adoc
@@ -26,6 +26,17 @@ The OIDC provider can be enabled with the `oidc-provider` feature flag. When thi
 - `+https://{rancher-url}/oidc/userinfo+`: This endpoint provides information about the authenticated user.
 
 The OIDC provider supports the OIDC Authentication Code Flow with PKCE.
+
+ifeval::["{build-type}" != "community"]
+[NOTE]
+.Multiple authentication providers
+====
+When you enable several authentication configurations:
+
+* The `groups` claim and the userinfo endpoint include only the groups from the user's configuration used when logging in.
+* Access and ID tokens include a `config_name` claim with the name of the user's configuration used when logging in.
+====
+endif::[]
 
 [#_configuring_an_oidc_client]
 == Configuring an OIDC Client

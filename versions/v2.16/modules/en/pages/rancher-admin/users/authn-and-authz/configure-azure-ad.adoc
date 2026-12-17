@@ -165,7 +165,7 @@ Complete the setup in the Rancher UI:
 . Log into Rancher.
 . In the top left menu, select **☰ > Users & Authentication**.
 . In the left menu, click **Auth Provider**.
-. Click **Microsoft Entra ID**.
+. Click *Add provider*, then select **Microsoft Entra ID**.
 . Complete the form using the values obtained in <<_5_copy_azure_application_data,Step 5>>.
 +
 [CAUTION]
@@ -264,6 +264,13 @@ ifeval::["{build-type}" != "srfa"]
 . Restore from backup using the standard {xref-rancher-restore}[Rancher restore procedure].
 endif::[]
 . To rotate the Application Secret in Rancher, update the Kubernetes secret `azureadconfig-applicationsecret` in the `cattle-global-data` namespace.
+ifeval::["{build-type}" != "community"]
++
+[NOTE]
+====
+For a configuration with a custom name, the secret name also contains the name of the configuration, for example `azureadconfig-<configuration-name>-applicationsecret`.
+====
+endif::[]
 
 ==== Endpoint Reference (Global)
 

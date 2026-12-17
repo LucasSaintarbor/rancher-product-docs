@@ -1,7 +1,7 @@
 = Configure Okta (SAML)
 :description: Configure Okta SAML in Rancher to allow users to log in with their Okta credentials and access resources based on group permissions
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-13
+:revdate: 2026-12-11
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/authentication-config/configure-okta-saml.adoc 
 :page-product-path: rancher-admin/users/authn-and-authz/configure-okta-saml.adoc
@@ -17,6 +17,11 @@ ifeval::["{build-type}" == "community"]
 endif::[]
 
 If your organization uses Okta Identity Provider (IdP) for user authentication, you can configure {rancher-product-name} to allow your users to log in using their IdP credentials.
+
+[NOTE]
+====
+The Rancher URLs on this page contain the default configuration name, `okta`. If you create a configuration with a different name, use that name in its URLs, for example `+https://<rancher-server>/v1-saml/<configuration-name>/saml/acs+`.
+====
 
 [NOTE]
 ====
@@ -47,7 +52,7 @@ You can integrate Okta with Rancher, so that authenticated users can access Ranc
 
 . In the top left corner, click *☰ > Users & Authentication*.
 . In the left navigation menu, click *Auth Provider*.
-. Click *Okta*.
+. Click *Add provider*, then select *Okta*.
 . Complete the *Configure Okta Account* form. The examples below describe how you can map Okta attributes from attribute statements to fields within Rancher.
 +
 |===

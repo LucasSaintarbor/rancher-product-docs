@@ -1,22 +1,26 @@
 = Enabling the API Audit Log to Record System Events
 :description: Enable the API audit log during Rancher installation or upgrade to record system events, track user actions, and identify affected clusters with detailed information
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-24
+:revdate: 2026-11-25
 :page-revdate: {revdate}
 :page-community-path: how-to-guides/advanced-user-guides/enable-api-audit-log.adoc 
 :page-product-path: observability/logging/enable-api-audit-log.adoc
 ifeval::["{build-type}" != "community"]
 :xref-helm-chart-options: xref:installation-and-upgrade/references/helm-chart-options.adoc
 :xref-logging: xref:observability/logging/logging.adoc
+:xref-feature-flags: xref:installation-and-upgrade/references/feature-flags.adoc
 endif::[]
 ifeval::["{build-type}" == "community"]
 :xref-helm-chart-options: xref:getting-started/installation-and-upgrade/installation-references/helm-chart-options.adoc
 :xref-logging: xref:integrations-in-rancher/logging/index.adoc
+:xref-feature-flags: xref:getting-started/installation-and-upgrade/installation-references/feature-flags.adoc
 endif::[]
 
 You can enable the API audit log to record the sequence of system events initiated by individual users. You can know what happened, when it happened, who initiated it, and what cluster it affected. When you enable this feature, all requests to the Rancher API and all responses from it are written to a log.
 
 You can enable API Auditing during Rancher installation or upgrade.
+
+To add the human-readable user name of the user to audit log entries, enable the `audit-log-username` feature flag. See {xref-feature-flags}[Feature Flags].
 
 [#_enabling_api_audit_log]
 == Enabling API Audit Log
