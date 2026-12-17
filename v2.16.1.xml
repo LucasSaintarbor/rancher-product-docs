@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?asciidoc-toc?>
+<?asciidoc-numbered?>
+<article xmlns="http://docbook.org/ns/docbook" xmlns:xl="http://www.w3.org/1999/xlink" version="5.0" xml:lang="en">
+<info>
+<title>Release v2.16.1</title>
+<date>2026-12-17</date>
+</info>
+<important>
+<itemizedlist>
+<listitem>
+<simpara>If you are using Active Directory Federation Service (AD FS), upgrading to Rancher v2.10.1 or later may cause issues with authentication, requiring manual intervention. These issues are due to the AD FS Relying Party Trust not being able to pick up a signature verification certificate from the metadata. For more information, see <link xl:href="https://github.com/rancher/rancher/issues/48655">#48655</link>. These issues can be corrected by either of two methods:</simpara>
+<itemizedlist>
+<listitem>
+<simpara>Updating the Relying Party Trust information from federation metadata (Relying Party Trust &#8594; Update from Federation Metadata&#8230;&#8203;).</simpara>
+</listitem>
+<listitem>
+<simpara>Directly adding the certificate (Relying Party Trust &#8594; Properties &#8594; Signature tab &#8594; Add &#8594; Select the certificate).</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</important>
+<simpara>Rancher v2.16.1 is the latest patch release of Rancher. This is a Community version release that introduces maintenance updates and bug fixes.</simpara>
+<simpara>For more information on new features in the general minor release, see the <link xl:href="https://github.com/rancher/rancher/releases/tag/v2.16.0">v2.16.0 release notes</link>.</simpara>
+<section xml:id="_rancher_general">
+<title>Rancher General</title>
+<section xml:id="_known_issues_rancher_general">
+<title>Known Issues</title>
+<itemizedlist>
+<listitem>
+<simpara>A known issue exists on downstream clusters with many CRDs and large Helm release Secrets where <literal>cattle-cluster-agent</literal> can experience high memory allocation spikes during routine reconciliation churn, resulting in repeated <literal>OOMKilled (exit code 137)</literal> restarts at a <literal>1Gi</literal> memory limit. Each restart temporarily interrupts Rancher-proxied UI and API access to the downstream cluster and can trigger additional memory spikes during agent warm-up. A workaround is to increase the <literal>cattle-cluster-agent</literal> memory limit, for example to <literal>2Gi</literal> or higher, depending on your cluster scale. See <link xl:href="https://github.com/rancher/rancher/issues/59201">#59201</link>.</simpara>
+</listitem>
+</itemizedlist>
+</section>
+</section>
+<section xml:id="_changes_since_previous_release_version">
+<title>Changes Since v2.16.0</title>
+<simpara>See the full list of <link xl:href="https://github.com/rancher/rancher/compare/v2.16.0%E2%80%A6v2.16.1">changes</link>.</simpara>
+</section>
+<section xml:id="_oci_registry_migration">
+<title>OCI Registry Migration for Rancher Helm Charts</title>
+<simpara>As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilience Act (CRA) deadline, Rancher charts are now stored in an OCI registry, and the <literal>charts.rancher.io</literal> index points directly to them. The OCI registry support ensures secure and verifiable distribution of chart artifacts and should be used for all Rancher chart installations and upgrades.</simpara>
+<section xml:id="_resolving_chart_reference_and_version_mismatch">
+<title>Resolving Chart Reference and Version Mismatch</title>
+<simpara>The <literal>index.yaml</literal> structure is valid, Helm supports <literal>oci://</literal> URLs in an index, and installing from it is verified in Rancher Manager. Chart tags follow the OCI specification and Helm&#8217;s convention, where <literal>+</literal> is encoded as <literal>_</literal>.</simpara>
+<simpara>The <literal>chart reference and version mismatch</literal> error occurs only when a version is requested using <literal>--repo</literal> (or in tools that use this mechanism, such as Fleet) due to how Helm compares the requested version string against the OCI tag. This issue is tracked upstream in <link xl:href="https://github.com/helm/helm/issues/32991">helm/helm#32991</link> with a proposed fix in <link xl:href="https://github.com/helm/helm/pull/32992">helm/helm#32992</link>.</simpara>
+<simpara>A fix for Fleet has also been proposed in <link xl:href="https://github.com/rancher/fleet/pull/6228">rancher/fleet#6228</link> and is being prioritized for an upcoming release.</simpara>
+</section>
+<section xml:id="_oci_registry_migration_workarounds">
+<title>Workarounds</title>
+<simpara>Until the upstream Helm and Fleet fixes are available, use one of the following methods:</simpara>
+<section xml:id="_option_1_add_the_helm_repository_first">
+<title>Option 1: Add the Helm Repository First</title>
+<simpara>Add the repository and install by chart name. Existing version pins continue to work as expected.</simpara>
+<programlisting language="bash" linenumbering="unnumbered">helm repo add rancher-charts https://charts.rancher.io
+helm install &lt;release&gt; rancher-charts/&lt;chart&gt; --version &lt;version&gt;
+
+# Working example:
+helm repo add rancher-charts https://charts.rancher.io
+helm install longhorn-crd rancher-charts/longhorn-crd --version 110.1.1+up1.12.2 -n longhorn-system --create-namespace</programlisting>
+</section>
+<section xml:id="_option_2_install_directly_from_the_oci_registry">
+<title>Option 2: Install Directly from the OCI Registry</title>
+<simpara>Request the chart directly from the OCI registry using the full version string:</simpara>
+<programlisting language="bash" linenumbering="unnumbered">helm install &lt;release&gt; oci://registry.suse.com/rancher/catalog/&lt;chart&gt; --version &lt;version&gt;
+
+# Working example:
+helm install longhorn-crd oci://registry.suse.com/rancher/catalog/longhorn-crd --version 110.1.1+up1.12.2 -n longhorn-system --create-namespace</programlisting>
+<simpara>For Fleet (<literal>fleet.yaml</literal>):</simpara>
+<programlisting language="yaml" linenumbering="unnumbered">helm:
+  chart: oci://registry.suse.com/rancher/catalog/&lt;chart&gt;
+  version: &lt;version&gt;
+
+# Working example:
+defaultNamespace: longhorn-system
+helm:
+  chart: oci://registry.suse.com/rancher/catalog/longhorn-crd
+  releaseName: longhorn-crd
+  version: "110.1.1+up1.12.2"</programlisting>
+<note>
+<simpara>When using Option 2 or Fleet:</simpara>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Use the exact version from the index:</emphasis> Include any trailing <literal>-rancher.N</literal> suffix.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>Correct syntax: <literal>--version 107.2.2+up69.8.2-rancher.26</literal></simpara>
+</listitem>
+<listitem>
+<simpara>Incorrect syntax: <literal>--version 107.2.2+up69.8.2</literal> (returns "not found" because <literal>-rancher.26</literal> is missing)</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara>*Use <literal>`, not `_`:* Helm automatically converts `</literal> to <literal>_</literal> when communicating with the registry.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>Correct syntax: <literal>--version 110.1.1+up1.12.2</literal></simpara>
+</listitem>
+<listitem>
+<simpara>Incorrect syntax: <literal>--version 110.1.1_up1.12.2</literal></simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Network access:</emphasis> Your environment must have access to <literal>registry.suse.com</literal>.</simpara>
+</listitem>
+</itemizedlist>
+</note>
+</section>
+</section>
+<section xml:id="_accessing_older_chart_versions">
+<title>Accessing Older Chart Versions</title>
+<simpara>The <literal>charts.rancher.io</literal> index now includes only the versions covered by the LTS policy. Older versions remain available from previous chart branches and can be added as a Helm repository:</simpara>
+<programlisting language="bash" linenumbering="unnumbered">helm repo add rancher-charts-old https://raw.githubusercontent.com/rancher/charts/release-v2.15
+helm pull rancher-charts-old/elemental --version 103.0.0+up1.3.4</programlisting>
+</section>
+</section>
+<section xml:id="_install_upgrade_notes">
+<title>Install/Upgrade Notes</title>
+<simpara>If you&#8217;re installing Rancher for the first time, your environment must fulfill the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/getting-started/installation-and-upgrade/installation-requirements">installation requirements</link>.</simpara>
+<important>
+<itemizedlist>
+<listitem>
+<simpara>Restricted egress: allow the chart registry.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>Rancher bundles its charts, upgrading Rancher updates bundled charts as well. Out-of-band chart updates, which are charts released after Rancher v2.16, are now downloaded from <literal>registry.suse.com</literal>. This registry also serves Rancher images.</simpara>
+</listitem>
+<listitem>
+<simpara>If your firewall allows <literal>git.rancher.io</literal> but blocks <literal>registry.suse.com</literal>, you cannot install or upgrade to these out-of-band charts, even if you mirrored the images. This also applies to downstream clusters, because each cluster downloads charts itself.</simpara>
+</listitem>
+<listitem>
+<simpara>To receive out-of-band chart updates, allow HTTPS (port 443) access to <literal>registry.suse.com</literal> from the Rancher server nodes and from all downstream cluster nodes.</simpara>
+</listitem>
+<listitem>
+<simpara>Refer to the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/api/extension-apiserver#aggregation-layer-is-required">Extension API Server documentation</link> and <link xl:href="https://github.com/rancher/rancher/issues/50400">#50400</link> for more information.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara>Rancher Kubernetes Engine (RKE/RKE1) has reached end of life as of <emphasis role="strong">July 31, 2025</emphasis>. Rancher versions 2.12.0 and later no longer support provisioning or managing downstream RKE1 clusters. We recommend replatforming RKE1 clusters to RKE2 to ensure continued support and security updates. Learn more about the transition <link xl:href="https://www.suse.com/support/kb/doc/?id=000021518">here</link>.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>Rancher now has a pre-upgrade validation check for RKE1 resources which fails and lists the RKE1 resources if present. Refer to <link xl:href="https://github.com/rancher/rancher/issues/50286">#50286</link> for more information.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara>It is crucial that you review the available disk space on your nodes and plan accordingly before upgrading to Rancher v2.12.0 and later to avoid potential disk pressure and pod eviction issues.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>For additional information, refer to the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/how-to-guides/advanced-user-guides/ui-server-side-pagination#disk-space">UI Server Side Pagination - Disk Space documentation</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara>Rancher now has an enablement option called <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/how-to-guides/advanced-user-guides/enable-api-audit-log#viewing-api-audit-logs:~:text=Description-,AUDIT_LOG_ENABLED,-false%20%2D%20Disables%20the"><literal>AUDIT_LOG_ENABLED</literal></link> for API Audit Logs for a Rancher installation.</simpara>
+<itemizedlist>
+<listitem>
+<simpara>In Rancher versions 2.11.x and earlier, only the <literal>AUDIT_LEVEL</literal> could be set and the default log level (<literal>0</literal>) would disable the audit log. In Rancher versions 2.12.x and later, the default log level (<literal>0</literal>) now only contains the log request and response metadata, and can be set when configuring <literal>AUDIT_LOG_ENABLED</literal>. If installing or upgrading via Helm you can enable the API Audit Logs and specify the log level by applying the following setting to your Helm command: <literal>--set auditLog.enabled=true --set auditLog.level=0</literal>. See the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/how-to-guides/advanced-user-guides/enable-api-audit-log">Enabling the API Audit Log to Record System Events</link> documentation and <link xl:href="https://github.com/rancher/rancher/issues/48941">#48941</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</important>
+</section>
+<section xml:id="_changes_in_image_artifacts">
+<title>Changes in Image Artifacts</title>
+<itemizedlist>
+<listitem>
+<simpara>Rancher now uses the <literal>rancher/rancher-server</literal> image for production installations. The <literal>rancher/rancher</literal> image remains available for single-node Docker installations, and the Rancher Helm chart now uses the server image. See <link xl:href="https://github.com/rancher/rancher/issues/57653">#57653</link> and <link xl:href="https://github.com/rancher/rancher/pull/57434">#57434</link>.</simpara>
+</listitem>
+</itemizedlist>
+<simpara>Image artifact digests are renamed in Rancher v2.12.0, v2.11.4 and v2.10.8. Up until this change, separate image digests files for each operating system and architecture have been maintained for compatibility reasons. With this change, only one file for each operating system is to be provided:</simpara>
+<itemizedlist>
+<listitem>
+<simpara>The <literal>rancher-images-digests-linux-amd64.txt</literal> and <literal>rancher-images-digests-linux-arm64.txt</literal> files are to be renamed to <literal>rancher-images-digests-linux.txt</literal>.</simpara>
+</listitem>
+<listitem>
+<simpara>The <literal>rancher-images-digests-windows-ltsc2019.txt</literal> and <literal>rancher-images-digests-windows-ltsc2022.txt</literal> files are to be renamed to <literal>rancher-images-digests-windows.txt</literal>.</simpara>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_upgrade_requirements">
+<title>Upgrade Requirements</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Creating backups:</emphasis> <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/how-to-guides/new-user-guides/backup-restore-and-disaster-recovery/back-up-rancher">Create a backup</link> before you upgrade Rancher. To roll back Rancher after an upgrade, you must first back up and restore Rancher to the previous Rancher version. Because Rancher will be restored to the same state as when the backup was created, any changes post-upgrade will not be included after the restore.</simpara>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Helm version requirements:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>To manage Rancher 2.12.x and later, you must upgrade your Helm client to version 3.18 or newer.</simpara>
+</listitem>
+<listitem>
+<simpara>This change is required to reflect the addition of Kubernetes 1.33 support with this release.</simpara>
+</listitem>
+<listitem>
+<simpara>Currently, the official <link xl:href="https://helm.sh/docs/topics/version_skew/">Helm Version Support Policy</link> dictates that only Helm 3.18 supports the proper Kubernetes version range for Rancher 2.12.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">CNI requirements:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>For Kubernetes v1.19 and later, disable firewalld as it&#8217;s incompatible with various CNI plugins. See <link xl:href="https://github.com/rancher/rancher/issues/28840">#28840</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>When upgrading or installing a Linux distribution that uses nf_tables as the backend packet filter, such as SLES 15, RHEL 8, Ubuntu 20.10, Debian 10, or later, upgrade to RKE v1.19.2 or later to get Flannel v0.13.0. Flannel v0.13.0 supports nf_tables. See Flannel <link xl:href="https://github.com/flannel-io/flannel/issues/1317">#1317</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Requirements for air-gapped environments:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>When using a proxy in front of an air-gapped Rancher instance, you must pass additional parameters to <literal>NO_PROXY</literal>. See the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/getting-started/installation-and-upgrade/other-installation-methods/rancher-behind-an-http-proxy/install-rancher">documentation</link> and issue <link xl:href="https://github.com/rancher/docs/issues/2725#issuecomment-702454584">#2725</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>When installing Rancher with Docker in an air-gapped environment, you must supply a custom <literal>registries.yaml</literal> file to the <literal>docker run</literal> command, as shown in the <link xl:href="https://docs.k3s.io/installation/private-registry">K3s documentation</link>. If the registry has certificates, then you&#8217;ll also need to supply those. See <link xl:href="https://github.com/rancher/rancher/issues/28969#issuecomment-694474229">#28969</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_versions">
+<title>Versions</title>
+<section xml:id="_images">
+<title>Images</title>
+<itemizedlist>
+<listitem>
+<simpara>rancher/rancher:v2.16.1</simpara>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_kubernetes_versions_for_rke2_k3s">
+<title>Kubernetes Versions for RKE2/K3s</title>
+<itemizedlist>
+<listitem>
+<simpara>v1.37.3 (Default)</simpara>
+</listitem>
+<listitem>
+<simpara>v1.36.7</simpara>
+</listitem>
+<listitem>
+<simpara>v1.35.11</simpara>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_rancher_helm_chart_versions">
+<title>Rancher Helm Chart Versions</title>
+<simpara>In Rancher v2.6.0 and later, in the <emphasis role="strong">Apps &amp; Marketplace</emphasis> UI, many Rancher Helm charts are named with a major version that starts with <emphasis>100</emphasis>. This avoids simultaneous upstream changes and Rancher changes from causing conflicting version increments. This also complies with semantic versioning (SemVer), which is a requirement for Helm. You can see the upstream version number of a chart in the build metadata, for example: <literal>100.0.0+up2.1.0</literal>. See <link xl:href="https://github.com/rancher/rancher/issues/32294">#32294</link>.</simpara>
+</section>
+</section>
+<section xml:id="_previous_rancher_behavior_changes">
+<title>Previous Rancher Behavior Changes</title>
+<section xml:id="_previous_rancher_behavior_changes_authentication">
+<title>Previous Rancher Behavior Changes - Authentication</title>
+<itemizedlist>
+<listitem>
+<simpara>On startup, Rancher removes <literal>AuthConfig</literal> resources for authentication providers that are disabled and were never configured. Rancher no longer creates an empty <literal>AuthConfig</literal> resource for each supported provider. Rancher creates an <literal>AuthConfig</literal> resource when you first configure a provider. See <link xl:href="https://github.com/rancher/rancher/issues/52402">#52402</link>.</simpara>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_previous_rancher_behavior_changes_cluster_provisioning">
+<title>Previous Rancher Behavior Changes - Cluster Provisioning</title>
+<itemizedlist>
+<listitem>
+<simpara>Rancher v2.16 no longer supports Kubernetes v1.34. See <link xl:href="https://github.com/rancher/rancher/issues/57345">#57345</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>The Linode node driver is now URL-based and is disabled by default on new installations. Existing Linode clusters continue to use the driver after an upgrade. See <link xl:href="https://github.com/rancher/rancher/issues/54574">#54574</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>The webhook requires <literal>GET</literal> permission on each <literal>secret</literal>  or <literal>ConfigMap</literal> referenced by <literal>machineSelectorFiles</literal>. This check occurs when you add or modify an entry, create a cluster, or update labels on a cluster that matches a selector annotation. Before adding <literal>rke.cattle.io/object-authorized-for-clusters-selector</literal> to an existing <literal>secret</literal>  or <literal>ConfigMap</literal>, verify which clusters reference it. Removing an annotation stops future deliveries, but it does not delete files already written to cluster nodes.
+To prevent a cluster from receiving further updates from a <literal>secret</literal>  or <literal>ConfigMap</literal>:</simpara>
+<orderedlist numeration="arabic">
+<listitem>
+<simpara>Remove the cluster from <literal>rke.cattle.io/object-authorized-for-clusters</literal> and ensure its labels no longer match <literal>rke.cattle.io/object-authorized-for-clusters-selector</literal> (or remove the entry from <literal>machineSelectorFiles</literal>).</simpara>
+</listitem>
+<listitem>
+<simpara>Rotate the contents of the <literal>secret</literal>  or <literal>ConfigMap</literal> if the cluster already received the previous values.</simpara>
+<simpara>For more information, see <link xl:href="https://github.com/rancher/rancher/issues/47438">#47438</link>.</simpara>
+</listitem>
+</orderedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_previous_rancher_behavior_changes_rancher_app_global_ui">
+<title>Previous Rancher Behavior Changes - Rancher App Global UI</title>
+<itemizedlist>
+<listitem>
+<simpara>Server-side pagination, its supporting API, and the SQLite cache are now always enabled. The <literal>ui-sql-cache</literal> feature flag and the Rancher CLI <literal>--sql-cache</literal> flag are removed. For more information, including disk space requirements, see the <link xl:href="https://ranchermanager.docs.rancher.com/v2.16/how-to-guides/advanced-user-guides/ui-server-side-pagination">UI Server-Side Pagination</link> documentation. See <link xl:href="https://github.com/rancher/dashboard/issues/15546">#15546</link>, <link xl:href="https://github.com/rancher/rancher/issues/53985">#53985</link>, and <link xl:href="https://github.com/rancher/rancher/issues/53996">#53996</link>.</simpara>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_previous_rancher_behavior_changes_continuous_delivery_fleet">
+<title>Previous Rancher Behavior Changes - Continuous Delivery (Fleet)</title>
+<itemizedlist>
+<listitem>
+<simpara>Fleet deprecated <literal>GitRepoRestrictions</literal>. Migrate to the Policy resource. See <link xl:href="https://github.com/rancher/rancher/issues/57023">#57023</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>Fleet deprecated unauthenticated webhook calls because they pose a security risk. Configure webhook authentication. See <link xl:href="https://github.com/rancher/rancher/issues/57024">#57024</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>Fleet plans to deprecate the <literal>keepResources</literal> option in a future release. See <link xl:href="https://github.com/rancher/rancher/issues/58191">#58191</link>.</simpara>
+</listitem>
+</itemizedlist>
+</section>
+</section>
+<section xml:id="_long_standing_known_issues">
+<title>Long-standing Known Issues</title>
+<section xml:id="_long_standing_known_issues_cluster_provisioning">
+<title>Long-standing Known Issues - Cluster Provisioning</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.15.0:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Imported clusters cannot reconnect to Rancher if their registration token is rotated while they are disconnected and the grace period ends before they reconnect. The cluster agent logs <literal>400 Bad Request</literal> with the response body <literal>cluster not found</literal>. As a workaround, re-run the registration command from the cluster <emphasis role="strong">Registration</emphasis> tab on the downstream cluster. To prevent the issue, increase the <literal>crt-default-grace-period-minutes</literal> setting to cover the expected downtime, or disable the <literal>crt-token-ttl-rotation</literal> feature flag. See <link xl:href="https://github.com/rancher/rancher/issues/58203">#58203</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.14.0:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Upgrading from Rancher v2.13.x to v2.14 or v2.15 leaves the old <literal>rke2-machineconfig-cleanup</literal> CronJob, ServiceAccount, and ConfigMap in <literal>fleet-default</literal>. Rancher also creates these resources in <literal>fleet-local</literal>, leaving two CronJobs with the same name. The old CronJob uses the v2.13.x agent image, contains a copy of the local cluster registration token, and runs without permissions. To work around this issue, verify each old object has the annotation <literal>objectset.rio.cattle.io/id=rke2-machine-config-cleanup</literal>. Then delete the old CronJob, ServiceAccount, and ConfigMap from <literal>fleet-default</literal>. Do not delete the shared ClusterRole or ClusterRoleBinding because the <literal>fleet-local</literal> CronJob uses them. See <link xl:href="https://github.com/rancher/rancher/issues/58485">#58485</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara>Not all cluster tools can be installed on a hardened cluster.</simpara>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.8.1:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>When you  attempt to register a new etcd/controlplane node in a CAPR-managed cluster after a failed etcd snapshot restoration, the node can become stuck in a perpetual paused state, displaying the error message <literal>[ERROR]  000 received while downloading Rancher connection information. Sleeping for 5 seconds and trying again</literal>. As a workaround, you can unpause the cluster by running <literal>kubectl edit clusters.cluster clustername -n fleet-default</literal> and set <literal>spec.unpaused</literal> to <literal>false</literal>.  See <link xl:href="https://github.com/rancher/rancher/issues/43735">#43735</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_rke2_provisioning">
+<title>Long-standing Known Issues - RKE2 Provisioning</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.7:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Due to the backoff logic in various components, downstream provisioned K3s and RKE2 clusters may take longer to re-achieve <emphasis role="strong">Active</emphasis> status after a migration. If you see that a downstream cluster is still updating or in an error state immediately after a migration, please let it attempt to resolve itself. This might take up to an hour to complete. See <link xl:href="https://github.com/rancher/rancher/issues/42834">#42834</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.6:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Provisioning RKE2/K3s clusters with added (not built-in) custom node drivers causes provisioning to fail. As a workaround, <link xl:href="https://github.com/rancher/rancher/issues/37074#issuecomment-1664722305">fix</link> the added node drivers after activating. See <link xl:href="https://github.com/rancher/rancher/issues/37074">#37074</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_k3s_provisioning">
+<title>Long-standing Known Issues - K3s Provisioning</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.6:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Provisioning RKE2/K3s clusters with added (not built-in) custom node drivers causes provisioning to fail. As a workaround, <link xl:href="https://github.com/rancher/rancher/issues/37074#issuecomment-1664722305">fix</link> the added node drivers after activating. See <link xl:href="https://github.com/rancher/rancher/issues/37074">#37074</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.2:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Clusters remain in an <literal>Updating</literal> state even when they contain nodes in an <literal>Error</literal> state. See <link xl:href="https://github.com/rancher/rancher/issues/39164">#39164</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_rancher_app_global_ui">
+<title>Long-standing Known Issues - Rancher App (Global UI)</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.9.2:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Although system mode node pools must have at least one node, the Rancher UI allows a minimum node count of zero. Inputting a zero minimum node count through the UI can cause cluster creation to fail due to an invalid parameter error. To prevent this error from occurring, enter a minimum node count at least equal to the node count. See <link xl:href="https://github.com/rancher/dashboard/issues/11922">#11922</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.7:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>When creating a cluster in the Rancher UI it does not allow the use of an underscore <literal>_</literal> in the <literal>Cluster Name</literal> field. See <link xl:href="https://github.com/rancher/dashboard/issues/9416">#9416</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.6.4:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Deployment securityContext section is missing when a new workload is created. This prevents pods from starting when Pod Security Policy Support is enabled. See <link xl:href="https://github.com/rancher/dashboard/issues/4815">#4815</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_eks">
+<title>Long-standing Known Issues - EKS</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.0:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>EKS clusters on Kubernetes v1.21 or below on Rancher v2.7 cannot be upgraded. See <link xl:href="https://github.com/rancher/rancher/issues/39392">#39392</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_authentication">
+<title>Long-standing Known Issues - Authentication</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.9.0:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>There are some known issues with the OpenID Connect provider support:</simpara>
+<itemizedlist>
+<listitem>
+<simpara>When the generic OIDC auth provider is enabled, and you attempt to add auth provider users to a cluster or project, users are not populated in the dropdown search bar. This is expected behavior as the OIDC auth provider alone is not searchable. See <link xl:href="https://github.com/rancher/rancher/issues/46104">#46104</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>When the generic OIDC auth provider is enabled, auth provider users that are added to a cluster/project by their username are not able to access resources upon logging in. A user will only have access to resources upon login if the user is added by their userID.  See <link xl:href="https://github.com/rancher/rancher/issues/46105">#46105</link>.</simpara>
+</listitem>
+<listitem>
+<simpara>When the generic OIDC auth provider is enabled and an auth provider user in a nested group is logged into Rancher, the user will see the following error when they attempt to create a Project: <literal>projectroletemplatebindings.management.cattle.io is forbidden: User "u-gcxatwsnku" cannot create resource "projectroletemplatebindings" in API group "management.cattle.io" in the namespace "p-9t5pg"</literal>. However, the project is still created. See <link xl:href="https://github.com/rancher/rancher/issues/46106">#46106</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_rancher_webhook">
+<title>Long-standing Known Issues - Rancher Webhook</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.2:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>A webhook is installed in all downstream clusters. There are several issues that users may encounter with this functionality:</simpara>
+<itemizedlist>
+<listitem>
+<simpara>If you rollback from a version of Rancher v2.7.2 or later, to a Rancher version earlier than v2.7.2, the webhooks will remain in downstream clusters. Since the webhook is designed to be 1:1 compatible with specific versions of Rancher, this can cause unexpected behaviors to occur downstream. The Rancher team has developed a <link xl:href="https://github.com/rancher/webhook/wiki/Remove-Webhook-from-downstream-clusters">script</link> which should be used after rollback is complete (meaning after a Rancher version earlier than v2.7.2 is running). This removes the webhook from affected downstream clusters. See <link xl:href="https://github.com/rancher/rancher/issues/40816">#40816</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_virtualization_management_harvester">
+<title>Long-standing Known Issues - Virtualization Management (Harvester)</title>
+<itemizedlist>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.13.1:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>When upgrading to Rancher v2.13.1 or higher while using Harvester v1.6.1, users may encounter an issue with their Load Balancers in downstream clusters using the Harvester Cloud Provider, and must perform the following <link xl:href="https://docs.harvesterhci.io/latest/troubleshooting/rancher#guest-cluster-loadbalancer-ip-is-not-reachable">workaround</link> to instruct Calico to not use any of the IP/interface managed by <literal>kube-vip</literal>. See <link xl:href="https://github.com/harvester/harvester/issues/9767">#9767</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.2:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>If you&#8217;re using Rancher v2.7.2 with Harvester v1.1.1 clusters, you won&#8217;t be able to select the Harvester cloud provider when deploying or updating guest clusters. The <link xl:href="https://github.com/harvester/release-notes/blob/main/v1.1.2.md#important-information-about-rancher-support">Harvester release notes</link> contain instructions on how to resolve this. See <link xl:href="https://github.com/harvester/harvester/issues/3750">#3750</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+<section xml:id="_long_standing_known_issues_backup_restore">
+<title>Long-standing Known Issues - Backup/Restore</title>
+<itemizedlist>
+<listitem>
+<simpara>When migrating to a cluster with the Rancher Backup feature, the server-url cannot be changed to a different location. It must continue to use the same URL.</simpara>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.13.0:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>When performing a rollback from Rancher v2.13.0 to v2.12.3 using the backup and restore operator (BRO), the restore does not complete successfully. See <link xl:href="https://github.com/rancher/backup-restore-operator/issues/844">#844</link>. To work around this issue, you must scale down your Rancher deployment and uninstall the Webhook chart before performing the restore. For details, refer to this <link xl:href="https://support.scc.suse.com/s/kb/Rolling-back-from-Rancher-v2-13-0-to-v2-12-3?language=en_US">Knowledge Base article</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+<listitem>
+<simpara><emphasis role="strong">Rancher v2.7.7:</emphasis></simpara>
+<itemizedlist>
+<listitem>
+<simpara>Due to the backoff logic in various components, downstream provisioned K3s and RKE2 clusters may take longer to re-achieve <emphasis role="strong">Active</emphasis> status after a migration. If you see that a downstream cluster is still updating or in an error state immediately after a migration, please let it attempt to resolve itself. This might take up to an hour to complete. See <link xl:href="https://github.com/rancher/rancher/issues/42834">#42834</link>.</simpara>
+</listitem>
+</itemizedlist>
+</listitem>
+</itemizedlist>
+</section>
+</section>
+</article>
