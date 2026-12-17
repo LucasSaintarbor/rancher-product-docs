@@ -3,7 +3,7 @@
 ifeval::["{build-type}" != "srfa"]
 :page-languages: [en, zh]
 endif::[]
-:revdate: 2026-11-25
+:revdate: 2026-12-16
 :page-revdate: {revdate}
 
 ifeval::["{build-type}" != "community"]
@@ -13,8 +13,8 @@ ifeval::["{build-type}" != "community"]
 | Version | Release Notes | Support Matrix | Prime | Community
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT VERSION.
-| v2.13.12
-| xref:release-notes/v2.13.12.adoc[View]
+| v2.13.13
+| xref:release-notes/v2.13.13.adoc[View]
 | N/A
 | &#10003;
 | N/A
@@ -28,6 +28,12 @@ ifeval::["{build-type}" != "community"]
 | Version | Release Notes | Support Matrix | Prime | Community
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST VERSIONS.
+| v2.13.12
+| xref:release-notes/v2.13.12.adoc[View]
+| https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-13-12/[View]
+| &#10003;
+| N/A
+
 | v2.13.11
 | xref:release-notes/v2.13.11.adoc[View]
 | https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-13-11/[View]
@@ -110,8 +116,8 @@ ifeval::["{build-type}" == "community"]
 | Version | Release Notes | Support Matrix | Prime | Community
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION.
-| v2.13.12
-| https://documentation.suse.com/cloudnative/rancher-manager/v2.13/en/release-notes/v2.13.12.html[SUSE Rancher Prime]
+| v2.13.13
+| https://github.com/rancher/rancher/releases/tag/v2.13.13[GitHub Release]
 | N/A
 | &#10003;
 | N/A
@@ -125,6 +131,12 @@ ifeval::["{build-type}" == "community"]
 | Version | Release Notes | Support Matrix | Prime | Community
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST COMMUNITY VERSIONS.
+| v2.13.12
+| https://documentation.suse.com/cloudnative/rancher-manager/v2.13/en/release-notes/v2.13.12.html[SUSE Rancher Prime]
+| https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-13-12/[View]
+| &#10003;
+| N/A
+
 | v2.13.11
 | https://github.com/rancher/rancher/releases/tag/v2.13.11[GitHub Release]
 | https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-13-11/[View]
