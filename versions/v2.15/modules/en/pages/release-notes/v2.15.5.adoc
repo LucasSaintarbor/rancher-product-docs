@@ -7,7 +7,7 @@
 :rn-component-version: v2.15
 :previous-release-version: v2.15.4
 ifeval::["{build-type}" != "community"]
-:rn-cves: security/cves.adoc
+:rn-cves: xref:security/cves.adoc
 :rn-monitoring-dashboards: xref:observability/monitoring-and-dashboards/monitoring-and-dashboards.adoc
 :rn-global-permissions: xref:rancher-admin/users/authn-and-authz/manage-role-based-access-control-rbac/global-permissions.adoc
 :rn-cloud-credentials: xref:rancher-admin/users/settings/manage-cloud-credentials.adoc

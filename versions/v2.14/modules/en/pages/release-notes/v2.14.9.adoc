@@ -7,7 +7,7 @@
 :rn-component-version: v2.14
 :previous-release-version: v2.14.8
 ifeval::["{build-type}" != "community"]
-:rn-cves: security/cves.adoc
+:rn-cves: xref:security/cves.adoc
 :rn-external-gateway: xref:installation-and-upgrade/infrastructure-setup/configure-with-existing-gateway.adoc
 :rn-capi-infra-providers: xref:cluster-deployment/configuration/capi-infrastructure-providers.adoc
 :rn-capi-overview: xref:integrations/cluster-api/overview.adoc
