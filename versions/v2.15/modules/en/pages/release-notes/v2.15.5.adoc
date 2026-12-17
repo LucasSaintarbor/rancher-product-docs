@@ -2,7 +2,7 @@
 :release-version: v2.15.5
 :description: Find the changes in Rancher {release-version}, including installation requirements and upgrade steps for this patch release
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-08
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :rn-component-version: v2.15
 :previous-release-version: v2.15.4
@@ -37,6 +37,89 @@ For more information on new features in the general minor release, see the xref:
 == Changes Since {previous-release-version}
 
 See the full list of https://github.com/rancher/rancher/compare/{previous-release-version}%E2%80%A6{release-version}[changes].
+
+[#oci_registry_migration]
+== OCI Registry Migration for Rancher Helm Charts
+
+As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilience Act (CRA) deadline, Rancher charts are now stored in an OCI registry, and the `charts.rancher.io` index points directly to them.
+
+[#_resolving_chart_reference_and_version_mismatch]
+=== Resolving Chart Reference and Version Mismatch
+
+The `index.yaml` structure is valid,Helm supports `oci://` URLs in an index, and installing from it is verified in Rancher Manager. Chart tags follow the OCI specification and Helm's convention, where `+` is encoded as `_`.
+
+The `chart reference and version mismatch` error occurs only when a version is requested using `--repo` (or in tools that use this mechanism, such as Fleet) due to how Helm compares the requested version string against the OCI tag. This issue is tracked upstream in https://github.com/helm/helm/issues/32991[helm/helm#32991] with a proposed fix in https://github.com/helm/helm/pull/32992[helm/helm#32992].
+
+A fix for Fleet has also been proposed in https://github.com/rancher/fleet/pull/6228[rancher/fleet#6228] and is being prioritized for an upcoming release.
+
+[#_workarounds]
+=== Workarounds
+
+Until the upstream Helm and Fleet fixes are available, use one of the following methods:
+
+[#_option_1_add_the_helm_repository_first]
+==== Option 1: Add the Helm Repository First
+
+Add the repository and install by chart name. Existing version pins continue to work as expected.
+
+[source,bash]
+----
+helm repo add rancher-charts https://charts.rancher.io
+helm install longhorn-crd rancher-charts/longhorn-crd --version 110.1.1+up1.12.2 -n longhorn-system --create-namespace
+----
+
+[#_option_2_install_directly_from_the_oci_registry]
+==== Option 2: Install Directly from the OCI Registry
+
+Request the chart directly from the OCI registry using the full version string:
+
+[source,bash]
+----
+helm install <release> oci://registry.suse.com/rancher/catalog/<chart> --version <version>
+
+# Working example:
+helm install longhorn-crd oci://registry.suse.com/rancher/catalog/longhorn-crd --version 110.1.1+up1.12.2 -n longhorn-system --create-namespace
+----
+
+For Fleet (`fleet.yaml`):
+
+[source,yaml]
+----
+helm:
+  chart: oci://registry.suse.com/rancher/catalog/<chart>
+  version: <version>
+
+# Working example:
+defaultNamespace: longhorn-system
+helm:
+  chart: oci://registry.suse.com/rancher/catalog/longhorn-crd
+  releaseName: longhorn-crd
+  version: "110.1.1+up1.12.2"
+----
+
+[NOTE]
+====
+When using Option 2 or Fleet:
+
+* *Use the exact version from the index:* Include any trailing `-rancher.N` suffix.
+** Correct syntax: `--version 107.2.2+up69.8.2-rancher.26`
+** Incorrect syntax: `--version 107.2.2+up69.8.2` (returns "not found" because `-rancher.26` is missing)
+* *Use `+`, not `_`:* Helm automatically converts `+` to `_` when communicating with the registry.
+** Correct syntax: `--version 110.1.1+up1.12.2`
+** Incorrect syntax: `--version 110.1.1_up1.12.2`
+* *Network access:* Your environment must have access to `registry.suse.com`.
+====
+
+[#_accessing_older_chart_versions]
+=== Accessing Older Chart Versions
+
+The `charts.rancher.io` index now includes only the versions covered by the LTS policy. Older versions remain available from previous chart branches and can be added as a Helm repository:
+
+[source,bash]
+----
+helm repo add rancher-charts-old https://raw.githubusercontent.com/rancher/charts/release-v2.15
+helm pull rancher-charts-old/elemental --version 103.0.0+up1.3.4
+----
 
 [#_install_upgrade_notes]
 == Install/Upgrade Notes
