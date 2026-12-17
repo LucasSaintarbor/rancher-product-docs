@@ -41,7 +41,7 @@ See the full list of https://github.com/rancher/rancher/compare/{previous-releas
 [#_oci_registry_migration]
 == OCI Registry Migration for Rancher Helm Charts
 
-As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilience Act (CRA) deadline, Rancher charts are now stored in an OCI registry, and the `charts.rancher.io` index points directly to them.
+As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilience Act (CRA) deadline, Rancher charts are now stored in an OCI registry, and the `charts.rancher.io` index points directly to them. The OCI registry support ensures secure and verifiable distribution of chart artifacts and should be used for all Rancher chart installations and upgrades.
 
 [#_resolving_chart_reference_and_version_mismatch]
 === Resolving Chart Reference and Version Mismatch
