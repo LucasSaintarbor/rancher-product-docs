@@ -2,7 +2,7 @@
 :release-version: v2.14.9
 :description: Find the changes in Rancher {release-version} including installation requirements and upgrade steps for this patch release
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-08
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :rn-component-version: v2.14
 :previous-release-version: v2.14.8
@@ -33,6 +33,18 @@ endif::[]
 Rancher {release-version} is the latest patch release of Rancher. This is a Prime version release that introduces maintenance updates and bug fixes. To learn more about Rancher Prime, see our page on the https://www.rancher.com/products/rancher-platform[Rancher Prime Platform].
 
 For more information on new features in the general minor release, see the xref:release-notes/{rn-component-version}.1.adoc[{rn-component-version}.1 release notes].
+
+[#_security_fixes_for_vulnerabilities]
+== Security Fixes for Vulnerabilities
+
+This release addresses the following security issues:
+
+[#_security_fixes_for_vulnerabilities_fleet]
+=== Fleet
+
+* Fixed a privilege escalation vulnerability in Fleet's agent management controller, where the kubeconfig secret referenced by a Fleet cluster object was accepted without restricting the fields it may contain. This allowed an authenticated Rancher user holding only the default `user` global role, with no permissions on the local cluster, to escalate to administrative control of the Rancher management cluster and thereby of all managed clusters. Fleet now validates kubeconfig data and rejects fields that are unnecessary for managing an imported cluster. For more information, refer to https://github.com/rancher/fleet/security/advisories/GHSA-qx96-p7vp-3ghj[CVE-2026-144836].
+* Fixed a security vulnerability in Fleet where the bundle paths supplied by a `GitRepo` resource were not confined to the Git checkout. A user able to create or modify a `GitRepo`, but without permission to read secrets, could cause Fleet to read content from outside the repository and expose it through the generated `Bundle`, including credentials that allowed further access to secrets in the namespace. Fleet now rejects bundle paths that resolve outside the repository checkout. For more information, refer to https://github.com/rancher/fleet/security/advisories/GHSA-mqcf-vhxv-j92f[CVE-2026-144837].
+* Fixed a security vulnerability in Fleet where the management namespace recorded in a managed cluster's status was trusted, although the cluster's own agent can change it. An actor controlling one registered downstream cluster could have Fleet grant that cluster's agent read access to Secrets in other namespaces of the management cluster, which in Rancher can lead to a compromise of the management cluster and of all managed clusters. Fleet now computes the management namespace instead. Upgrading does not revoke access granted earlier; see the advisory for the steps to take after upgrading. For more information, refer to https://github.com/rancher/fleet/security/advisories/GHSA-4f2x-g5vm-q6x9[CVE-2026-144838].
 
 [#_changes_since_previous_release_version]
 == Changes Since {previous-release-version}
