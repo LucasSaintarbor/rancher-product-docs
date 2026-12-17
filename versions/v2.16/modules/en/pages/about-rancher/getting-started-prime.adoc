@@ -304,7 +304,7 @@ Only the Rancher Manager server image changes location. Other Rancher Manager sy
 [#_installing_rancher_with_prime]
 === Installing Rancher Manager with the Prime chart
 
-Use Helm to install Rancher Manager from the Prime chart repository, which is accessible with SCC organization credentials. For complete prerequisites, TLS configuration, and cert-manager steps, see {xref-install-rancher}[Installing Rancher on a Kubernetes Cluster].
+Use Helm to install Rancher Manager from the Prime chart repository, which is accessible with SCC organization credentials. For complete prerequisites, TLS configuration, and cert-manager steps, see {xref-install-rancher}[Installing {rancher-product-name} on a Kubernetes Cluster].
 
 . {xref-install-rancher}#_4_install_cert_manager[Install cert-manager] when Rancher Manager manages TLS certificates. If your environment manages TLS externally, cert-manager may not be required.
 . If you use the authenticated server image location for {rancher-product-name} v2.16.1, create the <<_create_prime_registry_pull_secret,{rancher-product-name} registry pull secret>> before installation.
@@ -512,7 +512,7 @@ You can move a Community deployment to Prime by changing its artifact sources an
 | Other products | Update image sources to the Prime registry and apply the product-specific Prime credentials or license.
 |===
 
-For Rancher Manager upgrade procedures, see {xref-install-rancher}[Installing Rancher on a Kubernetes Cluster]. For SCC registration, see {xref-scc-registration}[SUSE Customer Center Registration].
+For Rancher Manager upgrade procedures, see {xref-install-rancher}[Installing {rancher-product-name} on a Kubernetes Cluster]. For SCC registration, see {xref-scc-registration}[SUSE Customer Center Registration].
 
 [#_support_and_additional_resources]
 == Support and additional resources
