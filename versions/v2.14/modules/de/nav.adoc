@@ -1,4 +1,5 @@
 * xref:release-notes.adoc[Versionshinweise]
+** xref:release-notes/v2.14.9.adoc[]
 ** xref:release-notes/v2.14.8.adoc[]
 ** xref:release-notes/v2.14.7.adoc[]
 ** xref:release-notes/v2.14.6.adoc[]
