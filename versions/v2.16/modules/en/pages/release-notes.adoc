@@ -1,7 +1,7 @@
 = Release Notes
 :description: View release notes to find information about current and past versions of the product and changes in each release
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-15
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 
 ifeval::["{build-type}" == "product"]
@@ -9,68 +9,42 @@ ifeval::["{build-type}" == "product"]
 == Current Version
 
 |===
-| Version | Release Notes | Support Matrix | Prime | Community
+| Version | Release Notes | Support Matrix
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT VERSION.
 | v2.16.1
 | xref:release-notes/v2.16.1.adoc[View]
 | N/A
-| &#10003;
-| N/A
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT VERSION END.
 
 |===
 
-[#_past_versions]
-== Past Versions
+// TODO: uncomment table when x.y.2 is released
+// [#_past_versions]
+// == Past Versions
 
-|===
-| Version | Release Notes | Support Matrix | Prime | Community
+// |===
+// | Version | Release Notes | Support Matrix
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST VERSIONS.
-| v2.16
-| https://github.com/rancher/rancher/releases/tag/v2.16.0[GitHub Release]
-| https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-16/[View]
-| N/A
-| &#10003;
-
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST VERSIONS END.
 
-|===
+// |===
+// TODO
 endif::[]
 ifeval::["{build-type}" == "community"]
 [#_current_version]
 == Current Version
 
 |===
-| Version | Release Notes | Support Matrix | Prime | Community
+| Version | Release Notes | Support Matrix
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION.
-| v2.16.1
-| https://github.com/rancher/rancher/releases/tag/v2.16.1[GitHub Release]
-| N/A
-| &#10003;
-| N/A
-// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION END.
-
-|===
-
-[#_past_versions]
-== Past Versions
-
-|===
-| Version | Release Notes | Support Matrix | Prime | Community
-
-// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST COMMUNITY VERSIONS.
 | v2.16
 | https://github.com/rancher/rancher/releases/tag/v2.16.0[GitHub Release]
 | https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-16/[View]
-| N/A
-| &#10003;
-
-
-// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST COMMUNITY VERSIONS END.
+// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION END.
 
 |===
 endif::[]

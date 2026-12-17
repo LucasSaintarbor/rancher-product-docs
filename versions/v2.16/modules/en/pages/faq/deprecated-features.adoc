@@ -1,7 +1,7 @@
 = Deprecated Features in {rancher-product-name}
 :description: Find information about Ranchers deprecation policy, where to find deprecated features, and what to expect when marked for deprecation
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-16
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :page-community-path: faq/deprecated-features.adoc 
 :page-product-path: faq/deprecated-features.adoc
@@ -20,12 +20,15 @@ The official deprecation policy is documented in the https://www.suse.com/suppor
 | Rancher Version | Release Date
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+ifeval::["{build-type}" != "community"]
 | https://github.com/rancher/rancher/releases/tag/v2.16.1[2.16.1]
 | 2026-12-16
+endif::[]
 
+ifeval::["{build-type}" == "community"]
 | https://github.com/rancher/rancher/releases/tag/v2.16.0[2.16]
 | 2026-11-30
-
+endif::[]
 
 |===
 

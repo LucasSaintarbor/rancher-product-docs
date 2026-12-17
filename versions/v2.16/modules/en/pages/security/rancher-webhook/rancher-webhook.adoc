@@ -1,7 +1,7 @@
 = {rancher-product-name} Webhook
 :description: Learn how to use the Webhook to manage Kubernetes resources and enhance security for Rancher-managed clusters
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-16
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :page-community-path: reference-guides/rancher-webhook.adoc 
 :page-product-path: security/rancher-webhook/rancher-webhook.adoc
@@ -23,20 +23,18 @@ Each Rancher version is designed to be compatible with a single version of the w
 NOTE: Rancher manages deployment and upgrade of the webhook. Under most circumstances, no user intervention should be needed to ensure that the webhook version is compatible with the version of Rancher that you are running.
 
 |===
-| Rancher Version | Webhook Version | Availability in Prime | Availability in Community
+| Rancher Version | Webhook Version
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+ifeval::["{build-type}" != "community"]
 | v2.16.1
 | v0.12.3
-| &#10003;
-| &cross;
+endif::[]
 
+ifeval::["{build-type}" == "community"]
 | v2.16
 | v0.12.1
-| &cross;
-| &#10003;
-
-
+endif::[]
 |===
 
 [#_why_do_we_need_it]
