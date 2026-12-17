@@ -1,4 +1,5 @@
 * xref:release-notes.adoc[发行说明]
+** xref:release-notes/v2.15.5.adoc[]
 ** xref:release-notes/v2.15.4.adoc[]
 ** xref:release-notes/v2.15.3.adoc[]
 ** xref:release-notes/v2.15.2.adoc[]
