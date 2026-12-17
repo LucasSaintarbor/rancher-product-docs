@@ -7,7 +7,7 @@
 :rn-component-version: v2.16
 :previous-release-version: v2.16.0
 ifeval::["{build-type}" == "community"]
-:rn-cves: reference-guides/rancher-security/security-advisories-and-cves.adoc
+:rn-cves: xref:reference-guides/rancher-security/security-advisories-and-cves.adoc
 :rn-monitoring-dashboards: https://ranchermanager.docs.rancher.com/{rn-component-version}/integrations-in-rancher/monitoring-and-alerting
 :rn-global-permissions: https://ranchermanager.docs.rancher.com/{rn-component-version}/how-to-guides/new-user-guides/authentication-permissions-and-global-configuration/manage-role-based-access-control-rbac/global-permissions
 :rn-cloud-credentials: https://ranchermanager.docs.rancher.com/{rn-component-version}/reference-guides/user-settings/manage-cloud-credentials
@@ -28,7 +28,7 @@ ifeval::["{build-type}" == "community"]
 :rn-ui-server-side-pagination: https://ranchermanager.docs.rancher.com/{rn-component-version}/how-to-guides/advanced-user-guides/ui-server-side-pagination
 endif::[]
 ifeval::["{build-type}" != "community"]
-:rn-cves: security/cves.adoc
+:rn-cves: xref:security/cves.adoc
 :rn-monitoring-dashboards: xref:observability/monitoring-and-dashboards/monitoring-and-dashboards.adoc
 :rn-global-permissions: xref:rancher-admin/users/authn-and-authz/manage-role-based-access-control-rbac/global-permissions.adoc
 :rn-cloud-credentials: xref:rancher-admin/users/settings/manage-cloud-credentials.adoc
