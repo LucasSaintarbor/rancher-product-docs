@@ -3,7 +3,7 @@
 ifeval::["{build-type}" != "srfa"]
 :page-languages: [en, zh]
 endif::[]
-:revdate: 2026-10-29
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :page-community-path: reference-guides/rancher-security/security-advisories-and-cves.adoc 
 :page-product-path: security/cves.adoc
@@ -13,6 +13,21 @@ Rancher is committed to informing the community of security issues in our produc
 [cols="20%,50%,15%,15%"]
 |===
 | ID | Description | Date | Resolution
+
+| https://github.com/rancher/fleet/security/advisories/GHSA-qx96-p7vp-3ghj[CVE-2026-144836]
+| Fixed a privilege escalation vulnerability in Fleet's agent management controller where the contents of a user-supplied kubeconfig secret were accepted without restriction, allowing an unprivileged Rancher user to escalate to administrative control of the local cluster.
+| 16 December 2026
+| Rancher v2.16.1, v2.15.5, v2.14.9, v2.13.13, and v2.12.17
+
+| https://github.com/rancher/fleet/security/advisories/GHSA-mqcf-vhxv-j92f[CVE-2026-144837]
+| Fixed a path traversal vulnerability in Fleet where `GitRepo` bundle paths could resolve outside the Git checkout, disclosing namespace secrets and service account credentials through the generated Bundle.
+| 16 December 2026
+| Rancher v2.16.1, v2.15.5, v2.14.9, v2.13.13, and v2.12.17
+
+| https://github.com/rancher/fleet/security/advisories/GHSA-4f2x-g5vm-q6x9[CVE-2026-144838]
+| Fixed a vulnerability in Fleet where the agent of a registered cluster could change its own cluster status so that Fleet granted it read access to Secrets in other namespaces of the management cluster, which in Rancher can lead to a compromise of the management cluster and of all managed clusters.
+| 16 December 2026
+| Rancher v2.16.1, v2.15.5, v2.14.9, v2.13.13, and v2.12.17
 
 | https://github.com/rancher/rancher/security/advisories/GHSA-f9gf-wh3x-jx3v[CVE-2026-88809]
 | Fixed a security vulnerability in the Rancher meta proxy endpoint where the destination allowlist could not prevent a request from being forwarded, allowing an authenticated user to reach internal services through the Rancher server. The allowlist is now enforced in the request handler.
