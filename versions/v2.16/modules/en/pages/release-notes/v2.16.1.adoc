@@ -236,7 +236,7 @@ endif::[]
 
 See the full list of https://github.com/rancher/rancher/compare/{previous-release-version}%E2%80%A6{release-version}[changes].
 
-[#oci_registry_migration]
+[#_oci_registry_migration]
 == OCI Registry Migration for Rancher Helm Charts
 
 As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilience Act (CRA) deadline, Rancher charts are now stored in an OCI registry, and the `charts.rancher.io` index points directly to them.
@@ -244,13 +244,13 @@ As part of the CVE-free initiative and in preparation for the 2027 Cyber Resilie
 [#_resolving_chart_reference_and_version_mismatch]
 === Resolving Chart Reference and Version Mismatch
 
-The `index.yaml` structure is valid,Helm supports `oci://` URLs in an index, and installing from it is verified in Rancher Manager. Chart tags follow the OCI specification and Helm's convention, where `+` is encoded as `_`.
+The `index.yaml` structure is valid, Helm supports `oci://` URLs in an index, and installing from it is verified in Rancher Manager. Chart tags follow the OCI specification and Helm's convention, where `+` is encoded as `_`.
 
 The `chart reference and version mismatch` error occurs only when a version is requested using `--repo` (or in tools that use this mechanism, such as Fleet) due to how Helm compares the requested version string against the OCI tag. This issue is tracked upstream in https://github.com/helm/helm/issues/32991[helm/helm#32991] with a proposed fix in https://github.com/helm/helm/pull/32992[helm/helm#32992].
 
 A fix for Fleet has also been proposed in https://github.com/rancher/fleet/pull/6228[rancher/fleet#6228] and is being prioritized for an upcoming release.
 
-[#_workarounds]
+[#_oci_registry_migration_workarounds]
 === Workarounds
 
 Until the upstream Helm and Fleet fixes are available, use one of the following methods:
@@ -262,6 +262,10 @@ Add the repository and install by chart name. Existing version pins continue to 
 
 [source,bash]
 ----
+helm repo add rancher-charts https://charts.rancher.io
+helm install <release> rancher-charts/<chart> --version <version>
+
+# Working example:
 helm repo add rancher-charts https://charts.rancher.io
 helm install longhorn-crd rancher-charts/longhorn-crd --version 110.1.1+up1.12.2 -n longhorn-system --create-namespace
 ----
