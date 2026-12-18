@@ -1,7 +1,7 @@
 = {rancher-product-name} Security Best Practices
 :description: Learn security best practices for to restrict access, manage sessions, and use load balancers
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-24
+:revdate: 2026-12-07
 :page-revdate: {revdate}
 :page-community-path: reference-guides/rancher-security/rancher-security-best-practices.adoc 
 :page-product-path: security/rancher-security-best-practices.adoc
@@ -81,71 +81,6 @@ For more information, see:
 * https://owasp.org/www-project-top-ten/2017/A2_2017-Broken_Authentication[OWASP Identity Management]
 
 [#_waf_rules]
-=== WAF Rules
-
-{rancher-product-name} is designed to support a wide range of deployment scenarios, including environments where customers may programmatically automate the creation or provisioning of large numbers of clusters. Imposing strict application-level limits within Rancher itself could interfere with legitimate workloads that require dynamic scaling.
-
-For example:
-
-* CI/CD pipelines may create and tear down clusters frequently.
-* Self-service portals could provision clusters on-demand for developers.
-* Test environments may generate high volumes of API calls.
-
-*Risk:* Without appropriate rate limiting, adversaries could exploit unauthenticated or authenticated endpoints to:
-
-* Exhaust resources (Denial of Service).
-* Inflate storage costs.
-* Degrade performance for legitimate users.
-
-*Recommendation:* The most effective way to mitigate this risk is to implement rate limiting and abuse protection at the infrastructure or Web Application Firewall (WAF) layer. This approach allows thresholds to be tuned for each environment’s expected usage and scaling characteristics. Some examples of controls can be:
-
-* Configuring a Web Application Firewall or API Gateway to enforce rate limits on sensitive operations, such as cluster creation and
-provisioning.
-* Defining thresholds based on baseline workload expectations (e.g., max requests per minute per client).
-* Monitoring logs and alerting on anomalies to detect potential abuse.
-* Apply a resource quota, which is a Rancher feature that limits the resources available to a project or namespace.
-
-For more information, see:
-
-* {xref-project-resource-quotas}[Project Resource Quotas]
-* https://owasp.org/API-Security/editions/2023/en/0xa4-lack-of-resources-rate-limiting/[OWASP API Security Top 10 - API4:2019 - Lack of Resources & Rate Limiting]
-* https://cheatsheetseries.owasp.org/cheatsheets/Rate_Limiting_Cheat_Sheet.html[OWASP Cheat Sheet: Rate Limiting]
-
-[#_rancher_username_policy_1]
-=== Rancher Username Policy
-
-By default, Kubernetes does not provide enforcement mechanisms for baseline username policies. In Rancher, this means that any enforcement of username formats, naming conventions, or baseline policies is expected to be handled by the external identity provider’s policies, if such policies are in place.
-
-ifeval::["{build-type}" != "srfa"]
-In Rancher, `admin` is the default username for the Administrator user, as highlighted {xref-bootstrap-password}[here]
-endif::[]
-
-Examples of potential baseline policies include:
-
-* Requiring usernames to follow an organizational convention (e.g.,`firstname.lastname`)
-* Enforcing minimum or maximum length requirements
-* Disallowing certain special characters
-* Preventing impersonation by disallowing reserved names (e.g., `admin`, `root`)
-
-Without these controls at the identity provider layer, there is a risk of inconsistent or insecure username practices, which can complicate access audits and lead to privilege escalation attempts.
-
-[IMPORTANT]
-====
-{rancher-product-name} currently enforces only a {xref-users-and-groups}#_minimum_password_length[minimum password length].
-====
-
-*Recommendation:* We strongly advice that customers:
-
-* Review and configure username baseline policies directly in their external identity providers (e.g., LDAP, Active Directory, SAML, or OIDC).
-* Ensure that those policies align with the organization’s security and compliance requirements.
-* Regularly audit user accounts to detect naming inconsistencies or policy violations.
-
-For more information, see:
-
-* https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html[OWASP Cheat Sheet: Authentication]
-* https://owasp.org/www-project-top-ten/2017/A2_2017-Broken_Authentication[OWASP Identity Management]
-
-[#_waf_rules_1]
 === WAF Rules
 
 {rancher-product-name} is designed to support a wide range of deployment scenarios, including environments where customers may programmatically automate the creation or provisioning of large numbers of clusters. Imposing strict application-level limits within Rancher itself could interfere with legitimate workloads that require dynamic scaling.
