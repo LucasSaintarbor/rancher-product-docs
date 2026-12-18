@@ -1,6 +1,6 @@
 = {rancher-product-name} CLI
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-11-23
+:revdate: 2026-12-18
 :page-revdate: {revdate}
 :page-community-path: reference-guides/cli-with-rancher/rancher-cli.adoc 
 :page-product-path: rancher-admin/cli/rancher-cli.adoc
@@ -689,7 +689,7 @@ Alternatively, point your coding agent's custom instructions or prompt files dir
 [#_commands]
 == Commands
 
-The following commands are available in {rancher-product-name} CLI as of https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.2/COMMANDS.md[`release v0.1.0-beta.2`]. For the live catalog, which also lists the generated `get <kind>`, `patch <kind>` and `delete <kind>` commands, run `rancher schema`; `rancher schema <command>` shows one command in detail. Refer to the https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.2/REFERENCE.md[CLI reference] for further architectural details.
+The following commands are available in {rancher-product-name} CLI as of https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/COMMANDS.md[`release v0.1.0-beta.3`]. For the live catalog, which also lists the generated `get <kind>`, `patch <kind>` and `delete <kind>` commands, run `rancher schema`; `rancher schema <command>` shows one command in detail. Refer to the https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md[CLI reference] for further architectural details.
 
 [#_authentication]
 === Authentication
@@ -698,67 +698,59 @@ The following commands are available in {rancher-product-name} CLI as of https:/
 |===
 | Command | Purpose
 
-| `auth login [<name>] [--url <url>]`
-| Log in with a token (interactive prompt or `--token-stdin`, secrets never on the command line); `--url` adds the entry first when `<name>` is new, and refuses when `<name>` is already registered at a different URL. Omitting `<name>` with `--url` derives it from the URL's hostname, with the same refuse-on-collision rule. Verifies a pasted/piped token against the server before storing it, with one `SelfSubjectReview` that also names the token's owner, which the login records (`--no-verify` skips this and records no owner; not available with the provider sign-in flow, which is already authenticated). Never switches the current server - only a fresh add can bootstrap it when unset. `--credential-store` changes where the directory keeps its credentials, after the new credential is stored: a change takes only this entry's credential, and refuses before the sign-in while another entry still has one in the store being left.
+| `auth login [<name>] [--url <url>] [--default]`
+| Log in with a token (interactive prompt or `--token-stdin`, secrets never on the command line); `--url` creates the profile when `<name>` is new, once the sign-in succeeds (a failed login writes no profile), and refuses when `<name>` is a profile at a different URL. Omitting `<name>` with `--url` derives it from the URL's hostname, with the same refuse-on-collision rule. Verifies a pasted/piped token against the server before storing it, with one `SelfSubjectReview` that also names the token's owner, which the login records (`--no-verify` skips this and records no owner; not available with the provider sign-in flow, which is already authenticated). Never sets the default profile: only `--default` does, and only after the credential is stored. A profile's user and auth config never change: a login as another user or through another auth config is refused after the sign-in and the token it created is revoked. `--credential-store` changes where the directory keeps its credentials, after the new credential is stored: a change takes only this profile's credential, and refuses before the sign-in while another profile or kubectl login (a login the kubectl exec plugin keeps for itself, under `pluginLogins`) still has one in the store being left. `--from-helper`, for a credential helper that cannot store, records the user of the credential the helper has for the profile, and stores nothing.
+
+| `auth set-default-profile [<name>] [--clear]`
+| Set the default profile (the profile a run uses when it names none with `--profile` or `RANCHER_CLI_PROFILE`) or remove it with `--clear`; it changes the default for every process on the config directory; when the directory has profiles and no default, a command that names no profile fails `NO_DEFAULT_PROFILE` (exit 2).
 
 | `auth logout [<name>]`
-| Clear the stored login token for the current server, `<name>`, or every server with `--all`; keeps server config; deletes the exec-credential cache entries its login made, then revokes on the server the tokens the CLI created and recorded (reporting them as `revoked` or `notRevoked` if cleanup fails); records the logout on the entry.
+| Clear the stored login token for the default profile, `<name>`, or every profile and kubectl login with `--all`; keeps the profile; deletes the exec-credential cache records its login made, then revokes on the server the tokens the CLI created and recorded (`revoked`, `notRevoked`); records the logout on the profile or kubectl login.
 
-| `auth status`
-| Connectivity and credential preflight (calls the cluster's Kubernetes API); an unfinished credential store change and what it has left.
+| `auth set-server-ca <name> [--cacert <file>] [--clear-cacert]`
+| Set or clear the CA of the server of a profile: every profile at that server takes it, in one write; the server is checked with the new CA first (a certificate that fails is `TLS_TRUST` and nothing is written); stored logins and cached kubectl credentials are kept; a kubectl login keeps its own CA.
+
+| `auth delete-profile <name>`
+| Delete a profile or a kubectl login: delete its stored credential and exec-credential cache records, revoke on the server the tokens the CLI created and recorded, remove it and clear the default profile when it was the default; `revoked` and `notRevoked` report each token, with a `recovery` for one left on the removed profile or kubectl login; `remainingPluginLogins` lists the kubectl logins left at the server whose URL can be used and `leftCache` the cached credentials there that belong to no profile or kubectl login.
+
+| `auth list-profiles`
+| List every profile and kubectl login from `config.yaml` alone: server, user (login name and id), auth config, credential; no credential read, no request.
+
+| `auth status [<name>]`
+| Check the connection and credential of one profile (the default when none is named): connectivity, the credential, the user the profile records (AUTH when the server reports another user); an unfinished credential store change and what it has left.
 
 | `auth get-token`
 | exec-credential plugin (invoked by kubeconfigs, not by hand); with `--user-id` it hands kubectl only tokens Rancher reports as that user's.
 
 | `auth list-tokens`
-| List cached exec-credential entries (name, server, cluster, token, expiry); the TOKEN column names the token the entry holds.
+| List cached exec-credential records (name, server, cluster, token, expiry); the TOKEN column names the token of each record.
 
 | `auth delete-token [<name>]`
-| Clear cached exec-credential token(s), then revoke on the server the cluster tokens the CLI created and recorded; idempotent (no match = success).
+| Clear cached exec-credential token(s), then revoke on the server the cluster tokens the CLI created and recorded; idempotent (no match = success, in a config directory that exists; a config directory that does not exist is `NOT_FOUND` and nothing is created).
 
 |===
 
-[#_servers_and_configuration]
-=== Servers and Configuration
-
-[NOTE]
-====
-The server pointer is the config's only session state, cluster and project scope are explicit flags per invocation. `use-server` is the migrating target for the legacy `server switch` command.
-====
+[#_configuration]
+=== Configuration
 
 [cols="1,2",options="header"]
 |===
 | Command | Purpose
 
-| `config list-servers`
-| List configured servers.
-
-| `config use-server [name]`
-| Switch the current server.
-
-| `config add-server <name> --url <url>`
-| Add a server entry (establishes trust); bootstraps the current server if unset - never an upsert (a different URL/CA under an existing name is a conflict); a credential still stored under a name no entry had is removed first, with a warning.
-
-| `config update-server <name>`
-| Change a server's URL or CA without the credential purge `delete-server` forces. A URL change clears the stored token and exec-credential cache without contacting the old address; any tokens left on the old server are reported under `notRevoked` (with reason `otherServer` on the moved entry, meaning they are never retired by its future logins, or `manual` if another entry still points to the old server and will retire them on its next login). A CA-only change keeps existing credentials.
-
-| `config delete-server <name>`
-| Remove a server and its stored credentials, after revoking on the server the tokens the CLI created and recorded. Reports each token as `revoked` or `notRevoked`, including `recovery` instructions for any token left on the removed entry.
-
 | `config path`
 | Print the resolved config file path (whether or not the file exists yet).
 
 | `config status`
-| Print config diagnostics: file path, current server, effective credential store and its source, completion settings; token reuse and every entry whose CLI-created tokens are still live, with the commands that revoke them; every entry whose exec-credential cache writes are paused while a change of its credential finishes, with the reason; an unfinished credential store change and what it has left; first stop when tab completion shows no candidates.
+| Print config diagnostics: file path, default profile, effective credential store and its source, completion settings; token reuse, every profile, and every kubectl login whose CLI-created tokens are still live, with the commands that revoke those tokens; every profile or kubectl login whose exec-credential cache writes are paused while a change of its credential finishes, with the reason; an unfinished credential store change and what it has left; first stop when tab completion shows no candidates.
 
 | `config edit`
-| Edit the config in `$VISUAL`/`$EDITOR` on a validated temp copy - never in place; a change to `credentialStore` is refused (a login with `--credential-store` changes it).
+| Edit the config in `$VISUAL`/`$EDITOR` on a validated temp copy - never in place; refuses a `version` other than 2, adding, removing or changing a profile or a kubectl login, and a change to `defaultProfile`, `credentialStore` (a login with `--credential-store` changes it), `tokenReuse`, whether usage recording is on (`telemetry`), `bindingStamp` or `credentialTransitionId`, naming the command that makes the change where there is one (`auth delete-profile` removes a kubectl login).
 
 | `config set-completion`
 | Persist live-completion preferences: enable/disable network completion and set the per-TAB HTTP budget (max 2s).
 
 | `config set-token-reuse`
-| Control whether the kubectl exec plugin (`auth get-token`) reuses a single login credential per server instead of creating separate per-cluster tokens. When enabled (`on`), the first cache miss triggers one login and saves an unscoped server entry named `exec-login-<host>` (where `<host>` is the Rancher server hostname) for subsequent cluster requests. When disabled (`off`, default), the plugin reverts to per-cluster logins and lists any leftover `exec-login-<host>` entries (dormant plugin-created logins that are no longer used) along with the commands to remove them.
+| Let the kubectl exec plugin (`auth get-token`) reuse one login credential per server: on, the first cache miss runs one login and stores an unscoped credential under `exec-login-<host>`; off (default) restores the per-cluster login and lists the dormant kubectl logins and the command that removes each (`auth delete-profile`).
 
 |===
 
@@ -776,38 +768,50 @@ The server pointer is the config's only session state, cluster and project scope
 | Create a namespace, optionally inside a project from birth - dry-run/apply.
 
 | `create secret <name>`
-| Create a secret: bare namespaced, or project-scoped into the project's backing namespace - dry-run/apply.
+| Create a secret: bare namespaced, or project-scoped into the project's backing namespace; values from `--from-literal` pairs, or from files and stdin with `--from-file [key=]path`, or from `KEY=value` lines of a file or stdin with `--from-env-file path` - dry-run/apply.
 
 | `create resource -f <file\|->`
-| Create/apply a resource from a YAML manifest (file or stdin); dry-run/apply.
+| Create/apply a resource from a YAML manifest (file or stdin; every byte order mark at the start of the file or stdin is dropped); dry-run/apply.
 
 | `create token`
-| Create a server-side derived token (backed by the Rancher `ext.cattle.io` `Token` resource), shown once - sensitive; dry-run/apply --yes.
+| Create a server-side derived token (`ext.Token`), shown once - sensitive; dry-run/apply --yes.
 
 | `create kubeconfig`
-| Create a server-side, embedded, revocable kubeconfig (backed by the Rancher `ext.cattle.io` `Kubeconfig` resource) to stdout, shown once - sensitive; dry-run/apply --yes.
+| Create a server-side, embedded, revocable kubeconfig (`ext.Kubeconfig`) to stdout, shown once - sensitive; dry-run/apply --yes.
 
 ifeval::["{build-type}" != "community"]
 | `create oidc-client <name>`
-| *(Rancher Prime Feature):* Create an OIDC client for Rancher's embedded OIDC provider; waits for provisioning, prints the initial client secret once with live discovery endpoints - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+| *(Rancher Prime feature):* Create an OIDC client for Rancher's embedded OIDC provider; waits for provisioning, prints the initial client secret once with live discovery endpoints - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
 endif::[]
 
 | `create user <username> --password-stdin [--global-role <id>]`
-| Create a local user (Rancher `management.cattle.io/v3` `User` resource), store its password secret in the `cattle-local-user-passwords` namespace, and create a `GlobalRoleBinding` for each role marked as a default for new users (`newUserDefault: true`) or specified via `--global-role`. The password is never passed on the command line and cannot contain newlines - sensitive; dry-run/apply --yes. Requires a server that supports local user passwords.
+| Create a local user (`v3 User`), its password secret (`cattle-local-user-passwords`) and a `v3 GlobalRoleBinding` for each global role Rancher gives new users by default (`newUserDefault`), or for each `--global-role`; password never on the command line - sensitive; a newline inside the password is refused; dry-run/apply --yes. Requires a server that supports local user passwords.
 
 | `create password-change-request <user> --password-stdin [--current-password-stdin]`
-| Change a local user's password via a synchronous `ext.cattle.io` `PasswordChangeRequest` resource. The password is never passed on the command line and cannot contain newlines - sensitive. With `--current-password-stdin`, stdin holds two lines: line 1 is the current password (`currentPassword`) and line 2 is the new password (required when changing your own password without admin privileges to change any user's password). Exits `2` if the current password is rejected, or `6` if you lack permission to change another user's password; dry-run/apply --yes. Requires a server that supports local user passwords.
+| Change a local user's password (`ext.cattle.io PasswordChangeRequest`); completes synchronously; password never on the command line - sensitive; with `--current-password-stdin`, stdin holds two lines: line 1 the current password (`currentPassword`), line 2 the new password; Rancher requires the current password when you change your own password without permission to change every user's password; a newline inside the password is refused; exit 2 when Rancher refuses the current password, exit 6 when you change another user's password without permission to change every user's password; in PowerShell 7.1 or later, pipe the current password and then the new password, `$current, $new \| rancher create password-change-request <user> --current-password-stdin --password-stdin`; you can pipe an ASCII password from Windows PowerShell 5.1 (rancher drops the byte order mark it sends before piped text), and a non-ASCII password after `$OutputEncoding = [System.Text.Encoding]::UTF8`; by default Windows PowerShell 5.1 sends `?` for a non-ASCII character; dry-run/apply --yes. Requires a server that supports local user passwords.
 
 | `create cluster <name>`
-| Create a provisioning cluster: imported, custom, or node-driver with one machine pool; the settings the Rancher UI form fills in are left unset unless a full manifest sets them - dry-run/apply.
+| Create a provisioning cluster: imported, custom, or node-driver with one machine pool; the settings the Rancher UI form fills in are left unset unless a full manifest sets them, see https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#cluster-provisioning[REFERENCE.md] - dry-run/apply.
+
+| `create cloud-credential <driver> <display-name>`
+| Create a cloud credential through Rancher's Norman API, which runs Rancher's credential checks; secret values come only from `--from-file`, never the command line; waits until the credential is readable; dry-run/apply; details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#cloud-credentials[REFERENCE.md].
+
+| `patch cloud-credential <credential>`
+| Change a cloud credential's fields, display name or description through Rancher's Norman API; secret values come only from `--from-file`; reads the credential again before the write; dry-run/apply (`--yes` when it replaces a secret value); details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#cloud-credentials[REFERENCE.md].
+
+| `delete cloud-credential <credential>`
+| Delete a cloud credential through Rancher's Norman API; refused while a provisioning cluster uses it, with a warning for each hosted cluster that uses it and each provisioning cluster that uses it only for etcd snapshots in S3; dry-run/apply --yes; details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#cloud-credentials[REFERENCE.md].
 
 | `create machine-config <kind> <name>`
-| Create a standalone machine config for `create cluster --machine-config` - dry-run/apply.
+| Create a standalone machine config for `create cluster --machine-config` - dry-run/apply; flag details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#cluster-provisioning[REFERENCE.md].
+
+| `create k3k-cluster <name> --cluster <c> --namespace <ns>`
+| Create a k3k Cluster, a virtual cluster, in an existing namespace of a host cluster; fields that are not set by a flag keep k3k's defaults; in a namespace under a VirtualClusterPolicy it refuses the flags that the policy replaces and, when it can read the policy, writes the policy's mode and defaults as the Rancher UI does; waits until the k3k Cluster is ready; it creates only the k3k Cluster, which Rancher does not import; on Rancher Prime, with the SUSE Virtual Clusters extension installed, the Rancher UI creates a virtual cluster and imports it in one step (Cluster Management ++>++ Create ++>++ K3K), and `extension add-repository rancher-ui-plugins` then `extension install virtual-clusters` install the extension - dry-run/apply; details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#k3k-clusters[REFERENCE.md].
 
 |===
 
-[#_projects_and_access]
-=== Projects and Access
+[#_projects_access]
+=== Projects & access
 
 [cols="1,2",options="header"]
 |===
@@ -815,6 +819,9 @@ endif::[]
 
 | `project add-namespace <ns>`
 | Add a namespace to a project - dry-run/apply.
+
+| `project move-namespace <ns>`
+| Move a namespace to another project in one write - dry-run/apply.
 
 | `project remove-namespace <ns>`
 | Remove a namespace from its project and remove its project label - dry-run/apply.
@@ -829,7 +836,7 @@ endif::[]
 
 ifeval::["{build-type}" != "community"]
 [#_oidc_client]
-=== OIDC Client
+=== OIDC client
 
 [NOTE]
 ====
@@ -841,19 +848,20 @@ See also `create oidc-client` in <<_create>>, which creates the client itself.
 | Command | Purpose
 
 | `oidc-client add-secret <client>`
-| *(Rancher Prime Feature):* Add a new client secret; waits for the controller, shown once - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+| *(Rancher Prime feature):* Add a new client secret; waits for the controller, shown once - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
 
 | `oidc-client rotate-secret <client> [secret-name]`
-| *(Rancher Prime Feature):* Regenerate a client secret (name required with more than one secret); shown once - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+| *(Rancher Prime feature):* Regenerate a client secret (name required with more than one secret); shown once - sensitive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
 
 | `oidc-client remove-secret <client> <secret-name>`
-| *(Rancher Prime Feature):* Remove a client secret - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+| *(Rancher Prime feature):* Remove a client secret - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
 
 |===
+
 endif::[]
 
-[#_cluster_scaling_and_autoscaling]
-=== Cluster Scaling and Autoscaling
+[#_cluster_scaling_autoscaling]
+=== Cluster scaling & autoscaling
 
 [NOTE]
 ====
@@ -875,14 +883,20 @@ endif::[]
 
 ifeval::["{build-type}" != "community"]
 | `cluster set-autoscaling <cluster> --pool <name> --min <n> --max <m>`
-| *(Rancher Prime Feature):* Turn on autoscaling for a machine pool - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+| *(Rancher Prime feature):* Turn on autoscaling for a machine pool - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+endif::[]
 
+ifeval::["{build-type}" != "community"]
 | `cluster clear-autoscaling <cluster> --pool <name>`
 | *(Rancher Prime feature):* Turn off autoscaling for a machine pool; succeeds and changes nothing when the machine pool has no autoscaling - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+endif::[]
 
+ifeval::["{build-type}" != "community"]
 | `cluster pause-autoscaling <cluster>`
 | *(Rancher Prime feature):* Pause the cluster autoscaler cluster-wide - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
+endif::[]
 
+ifeval::["{build-type}" != "community"]
 | `cluster resume-autoscaling <cluster>`
 | *(Rancher Prime feature):* Resume the cluster autoscaler cluster-wide - destructive; dry-run/apply --yes. A Rancher Prime feature; the connected server decides whether it is available.
 endif::[]
@@ -890,8 +904,20 @@ endif::[]
 | `cluster upgrade <cluster> --k8s-version <version>`
 | Upgrade the Kubernetes version of a provisioned or imported RKE2 or K3s cluster with the version checks of the Rancher UI, and wait until Rancher reports the upgrade done; the preview names the newest etcd snapshot, because the upgrade cannot be reversed with this command - destructive; dry-run/apply --yes.
 
+| `cluster set-upgrade-strategy <cluster>`
+| Set how Rancher upgrades the nodes of a provisioned or imported RKE2 or K3s cluster: the concurrency of control plane and worker nodes and whether Rancher drains them first, with the drain options for a provisioned cluster; the preview is a server dry-run, the command writes the Rancher UI's defaults for the drain options a cluster does not have when it turns drain on, and does not wait for an upgrade - destructive for a provisioned cluster; dry-run/apply --yes, an imported cluster needs --apply only.
+
 | `cluster save-etcd-snapshot <cluster>`
 | Take an etcd snapshot of a provisioned RKE2 or K3s cluster as the Rancher UI does, wait until Rancher reports it taken and list the cluster's snapshots; the command refuses while another operation is in progress on the cluster and while the cluster is not ready - destructive; dry-run/apply --yes.
+
+| `cluster restore-etcd-snapshot <cluster> --snapshot <name>`
+| Restore a provisioned RKE2 or K3s cluster from one of its etcd snapshots as the Rancher UI does: Rancher stops Kubernetes on every node and replaces the cluster's etcd data with the snapshot; the command checks the snapshot and `--restore-mode` (`none`, `kubernetesVersion`, `all`; default: the Rancher UI's default for the snapshot), refuses while another operation is in progress on the cluster and while the cluster is not ready, and waits until Rancher reports the restore finished - destructive; dry-run/apply --yes.
+
+| `cluster rotate-certificates <cluster>`
+| Rotate the certificates of a provisioned RKE2 or K3s cluster as the Rancher UI does: every service, or the services given with `--service` (repeat the flag; the services of the cluster's distribution); Rancher rotates one node at a time and pauses changes to the cluster's machines until the last node is done; the command refuses a service the distribution does not have, refuses while another operation is in progress on the cluster and while the cluster is not ready, and waits until Rancher reports the rotation done - destructive; dry-run/apply --yes.
+
+| `cluster rotate-encryption-keys <cluster>`
+| Rotate the secrets encryption key of a provisioned RKE2 or K3s cluster as the Rancher UI does: Rancher creates a new key and re-encrypts every Secret with it, restarting the Kubernetes server on each etcd and control plane node; the command refuses a cluster with no etcd snapshot and warns when the newest is a day old or more, refuses while another operation is in progress on the cluster and while the cluster is not ready, and waits until Rancher reports the rotation done - destructive; dry-run/apply --yes.
 
 |===
 
@@ -910,24 +936,24 @@ endif::[]
 
 |===
 
-[#_read_and_inspect]
-=== Read and Inspect
+[#_read_inspect]
+=== Read & inspect
 
 [cols="1,2",options="header"]
 |===
 | Command | Purpose
 
-| `get cloud-credential [name]`
-| List cloud credentials or show one - secret values never shown.
+| `get cloud-credential [name...]`
+| List cloud credentials or show the named ones - secret values never shown.
 
 | `get kubernetes-versions`
-| List available Kubernetes versions (RKE2/K3s), merged with the server's default and supported-range settings.
+| List available Kubernetes versions (rke2/k3s), merged with the server's default and supported-range settings.
 
 | `inspect cluster <name-or-id>`
 | Composite cluster read: identity, connectivity, provisioning, machine pools, members, machines, registration commands (node command and import command; gated behind `--registration`).
 
 | `inspect pod <name>`
-| Composite pod read: describe and recent logs.
+| Composite pod read: describe + recent logs.
 
 | `inspect deployment <name>`
 | Composite deployment read.
@@ -935,14 +961,14 @@ endif::[]
 | `inspect project <name-or-id> [--cluster]`
 | Composite project read: project, namespaces, members, resource quota, usage.
 
-| `inspect user <id\|username\|displayName\|principal>`
-| Composite user read: id and names, groups, and role bindings at global, cluster and project level - bindings that exist only, never permissions.
+| `inspect user <id\|username\|principal>`
+| Composite user read: id and names, groups, role bindings at global, cluster and project level (bindings that exist only, never permissions), and tokens.
 
 | `charts --cluster <c> [--repo <name>] [--all-versions] [--include-deprecated]`
 | List the charts of a cluster's ClusterRepos from the Helm repository index Rancher serves for each: one line per chart with its newest version that is not a prerelease, or every version in the order Rancher serves them with `--all-versions`; deprecated versions are left out unless `--include-deprecated`; disabled ClusterRepos are skipped, and one whose index cannot be read is named in a warning.
 
 | `images`
-| Active-pod container images, grouped by image or owning workload, Fleet-wide.
+| Active-pod container images, grouped by image or owning workload, fleet-wide.
 
 | `usage`
 | Resource usage composite (grouped by `--by`, filtered by scope flags).
@@ -957,13 +983,37 @@ endif::[]
 | Command | Purpose
 
 | `app install <release> --cluster <c> --namespace <ns> --repo <name> --chart <name> [--version <v>] [--values <file>]`
-| Ask Rancher to install a chart from a ClusterRepo as a Helm release; Rancher fetches the chart and runs Helm in its own pod, and the CLI runs no `helm`. Because Helm actions are executed asynchronously by Rancher, the `--dry-run` preview is assembled from current server state (`previewSource: serverReads`) rather than a server-side dry-run mutation and carries no `resourceVersion` precondition. Values come only from files or stdin and show as paths, never values, except the values the CLI adds and the registry host (for a chart that declares a registry path), which show the value sent; `--system-default-registry` and `--no-system-default-registry` set or leave out the registry values. Returns once Rancher accepts the request, with the operation to follow, or with `--wait` when Helm's run finishes; dry-run/apply.
+| Ask Rancher to install a chart from a ClusterRepo as a Helm release; Rancher fetches the chart and runs Helm in its own pod, and the CLI runs no `helm`. The preview comes from server reads (`previewSource: serverReads`) and carries no resourceVersion precondition; values come only from files or stdin and show as paths, never values, except the values the CLI adds and the registry host (for a chart that declares a registry path), which show the value sent; `--system-default-registry` and `--no-system-default-registry` set or leave out the registry values. Returns once Rancher accepts the request, with the operation to follow, or with `--wait` when Helm's run finishes; dry-run/apply. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#installing-upgrading-and-uninstalling-apps[REFERENCE.md].
 
 | `app upgrade <release> --cluster <c> --namespace <ns> [--version <v>] [--values <file>] [--reset-values]`
-| Ask Rancher to upgrade, downgrade, or change the values of an installed Helm release shown as an App, through the upgrade action of its ClusterRepo; Rancher runs Helm in its own pod, and there is no rollback. Like `app install`, the `--dry-run` preview is built from current server reads (`previewSource: serverReads`) and carries no `resourceVersion` precondition. It lists the path of every value added, removed, or changed, never the value (except the values the CLI adds and the registry host), and counts the release's values it sends unchanged; the release's values are read from the release Secret, which needs permission to get Secrets in the release's namespace, and `--reset-values` sends only your files. The chart is the release's chart; a request that changes nothing is refused. `--wait` returns when Helm's run finishes, with the revision and status - destructive; dry-run/apply --yes.
+| Ask Rancher to upgrade, downgrade or change the values of an installed Helm release shown as an App, through the upgrade action of its ClusterRepo; Rancher runs Helm in its own pod, and there is no rollback. The preview comes from server reads (`previewSource: serverReads`) and carries no resourceVersion precondition; it lists the path of every value added, removed or changed, never the value (except the values the CLI adds and the registry host), and counts the release's values it sends unchanged; the release's values are read from the release Secret, which needs permission to get Secrets in the release's namespace, and `--reset-values` sends only your files. The chart is the release's chart; a request that changes nothing is refused. `--wait` returns when Helm's run finishes, with the revision and status - destructive; dry-run/apply --yes. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#installing-upgrading-and-uninstalling-apps[REFERENCE.md].
 
 | `app uninstall <release> --cluster <c> --namespace <ns> [--keep-history]`
 | Ask Rancher to uninstall a Helm release shown as an App, which removes the release's resources; the preview comes from server reads, with no resourceVersion precondition; `--wait` waits for Helm's run to finish - destructive; dry-run/apply --yes.
+
+|===
+
+[#_extensions]
+=== Extensions
+
+[cols="1,2",options="header"]
+|===
+| Command | Purpose
+
+| `extension add-repository <name>`
+| Add one of the two Rancher extension repositories as a ClusterRepo on the local cluster: `partner-extensions` on every server, `rancher-ui-plugins` on Rancher Prime. It sends the name, git URL and branch the Rancher UI's Extensions page sends, and nothing else; the command is refused with `CONFLICT` when a ClusterRepo already reads the same URL. Rancher downloads the repository from github.com after the command; dry-run/apply. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#extensions[REFERENCE.md].
+
+| `extension list`
+| List the extensions the Rancher UI's Extensions page shows: what the ClusterRepos offer and what is installed, with the version each can be upgraded to and, in `-o json`, why a version is not compatible with the server (`--show all\|installed\|available`). Read-only. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#listing-extensions[REFERENCE.md].
+
+| `extension install <chart> [--repo <name>] [--version <v>]`
+| Install a Rancher UI extension as the Rancher UI's Extensions page does: through the install action of the ClusterRepo that offers it, into the namespace `cattle-ui-plugin-system` with the chart's name as the release name. Only a version that passes the Rancher UI's checks is installed. The preview comes from server reads (`previewSource: serverReads`) and carries no resourceVersion precondition; `--wait` waits for Helm's run to finish; dry-run/apply. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#installing-an-extension[REFERENCE.md].
+
+| `extension upgrade <chart> [--repo <name>] [--version <v>]`
+| Upgrade an installed Rancher UI extension as the Rancher UI's Extensions page does: through the upgrade action of the ClusterRepo the App came from, for the release with the chart's name in the namespace `cattle-ui-plugin-system`. Only a version that passes the Rancher UI's checks is accepted, and the version that is already installed is refused. The preview comes from server reads (`previewSource: serverReads`) and carries no resourceVersion precondition; `--wait` waits for Helm's run to finish - destructive; dry-run/apply --yes. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#upgrading-an-extension[REFERENCE.md].
+
+| `extension uninstall <chart>`
+| Uninstall a Rancher UI extension as the Rancher UI's Extensions page does: through the uninstall action of the App with the chart's name in the namespace `cattle-ui-plugin-system`, with the empty request the Rancher UI sends. An extension loaded from a URL, which has a UIPlugin and no App, is refused: the Rancher UI uninstalls it. The preview comes from server reads (`previewSource: serverReads`) and carries no resourceVersion precondition; `--wait` waits for Helm's run to finish - destructive; dry-run/apply --yes. Details in https://github.com/rancher/rancher-cli/blob/v0.1.0-beta.3/REFERENCE.md#uninstalling-an-extension[REFERENCE.md].
 
 |===
 
@@ -975,16 +1025,16 @@ endif::[]
 | Command | Purpose
 
 | `access can <verb> [<resource>[/<name>]]`
-| Ask the cluster's authorizer whether you (or `--as` a subject) can perform a verb on a resource; exit 0 allowed, 12 denied, 13 unknown.
+| Ask the cluster's authorizer whether you (or `--as` a subject) can perform a verb on a resource; exit 0 allowed, 12 denied, 13 unknown; a question about a namespaced resource with no namespace selector is asked cluster-wide and counts only RBAC grants made through a ClusterRoleBinding (apart from the system:masters group, which the apiserver allows before RBAC is consulted).
 
 | `access list`
 | List the rules you (or `--as` a subject) hold in a namespace as the authorizer reports them; exit 13 when any namespace is incomplete.
 
 | `access who-can <verb> [<resource>[/<name>]]`
-| List the subjects the cluster's bindings name that the authorizer allows to perform a verb on a resource, one SubjectAccessReview each; denied rows with `--show-denied`; exit 13 when a row has a request issue or is unknown because the authorizer returned an evaluation error.
+| List the subjects the cluster's bindings name that the authorizer allows to perform a verb on a resource, one SubjectAccessReview each; denied rows, in the JSON as in the text, with `--show-denied`; rows are the cluster's own RBAC answer, apart from the fixed system:masters row, and to reach the cluster through Rancher a user also needs a Rancher binding; a question about a namespaced resource with no namespace selector is asked cluster-wide and counts only RBAC grants made through a ClusterRoleBinding (apart from the system:masters group, which the apiserver allows before RBAC is consulted), `--all-namespaces` asks each subject cluster-wide and in each namespace where a RoleBinding names it; exit 13 when a row has a request issue or is unknown because the authorizer returned an evaluation error.
 
 | `access explain <verb> [<resource>[/<name>]]`
-| Explain the authorizer's decision for one subject, verb, and resource in one namespace: the binding and role the server's reason names, the rules covering the request, and the Rancher chain behind the binding (ClusterRoleTemplateBinding or ProjectRoleTemplateBinding, GlobalRoleBinding and GlobalRole, RoleTemplate inheritance); on deny, the bindings naming the subject or its groups; exit 0 allowed, 12 denied, 13 unknown, never changed by a partial chain.
+| Explain the authorizer's decision for one subject, verb, and resource in one namespace: the binding and role the server's reason names, the rules covering the request, and the Rancher chain behind the binding (ClusterRoleTemplateBinding or ProjectRoleTemplateBinding, GlobalRoleBinding and GlobalRole, RoleTemplate inheritance); on deny, the bindings naming the subject or its groups; exit 0 allowed, 12 denied, 13 unknown, never changed by a partial chain; a question about a namespaced resource with no namespace is asked cluster-wide and counts only RBAC grants made through a ClusterRoleBinding (apart from the system:masters group, which the apiserver allows before RBAC is consulted).
 
 | `access clusters`
 | List the clusters Rancher lets you (or `--as` a user) into, as its proxy answers per cluster, beside the management bindings that grant it; exit 13 when any cluster is unknown.
@@ -994,8 +1044,8 @@ endif::[]
 
 |===
 
-[#_logs_and_support]
-=== Logs and Support
+[#_logs_support]
+=== Logs & support
 
 [cols="1,2",options="header"]
 |===
@@ -1010,17 +1060,17 @@ endif::[]
 |===
 
 [#_kubectl_integration]
-=== Kubectl Integration
+=== kubectl integration
 
 [cols="1,2",options="header"]
 |===
 | Command | Purpose
 
 | `token`
-| Legacy exec-credential shim for Rancher-generated kubeconfigs; *(Deprecated; new kubeconfigs use `auth get-token`)*.
+| Legacy exec-credential shim for Rancher-generated kubeconfigs (deprecated; new kubeconfigs use `auth get-token`).
 
 | `kubeconfig`
-| Emit a LOCAL exec-credential kubeconfig for a cluster (no embedded secret), with the direct endpoint contexts when the cluster has the Authorized Cluster Endpoint; the exec entry records its config directory and, with `--user-id`, the owner its login records, and `--exec-command` names the binary kubectl runs - see `create kubeconfig` for the server-created, embedded alternative.
+| Emit a LOCAL exec-credential kubeconfig for a cluster (no embedded secret), with the direct endpoint contexts when the cluster has the Authorized Cluster Endpoint; the `exec` block records its config directory and, with `--user-id`, the owner its login records, and `--exec-command` names the binary kubectl runs - see `create kubeconfig` for the server-created, embedded alternative.
 
 |===
 
@@ -1032,43 +1082,46 @@ endif::[]
 | Command | Purpose
 
 | `telemetry status`
-| Show whether local usage recording is enabled and what determined it (the `RANCHER_CLI_TELEMETRY` environment variable, the `telemetry` key in `config.yaml`, or the default), along with counts of recorded and dropped events, the telemetry schema contract version, and the anonymous random identifier generated for this config directory.
+| Show whether usage recording is on, what decided it (the `RANCHER_CLI_TELEMETRY` variable, the `telemetry` key of `config.yaml`, or the default), the counts of recorded and dropped events, the contract version and the config directory id; whether this build sends the events that later recorded runs store (a release build sends none, and a development build sends only with an upload endpoint and recording on; a release build prints `sending: none - this build sends no event; recorded events stay on this machine`, a development build with no endpoint prints `sending: none - no upload endpoint is set; recorded events stay on this machine`, and `-o json` has `sendsEvents`); in a development build with `RANCHER_CLI_EXPERIMENT` set, also the active experiments and the upload endpoint; a development build sends the stored events of finished hours to that endpoint at most once an hour, after a recorded run, never from the kubectl exec plugin, and with an endpoint status shows the last attempt, the next attempt, the events waiting and the events of the current hour; creates nothing and works while recording is off.
 
 | `telemetry on`
 | Set the `telemetry` key to `true`; creates the config directory when it is missing and deletes nothing.
 
 | `telemetry off`
-| Set the `telemetry` key to `false`, then delete the recorded events, the server facts, the config directory id and the upload state; creates the config directory when it is missing.
+| Set the `telemetry` key to `false`, then delete the recorded events, the server facts, the config directory id and the upload state (the upload lock and the state file in `telemetry/upload`); creates the config directory when it is missing.
 
 | `telemetry reset`
-| Delete the recorded events, the server facts, the config directory id and the upload state; keeps the `telemetry` key.
+| Delete the recorded events, the server facts, the config directory id and the upload state (the upload lock and the state file in `telemetry/upload`); keeps the `telemetry` key.
 
 | `telemetry show`
-| List the recorded events, oldest first; the HOUR column is the hour in UTC, the only time an event stores; `-o json` carries every stored field of each event.
+| List the recorded events, oldest first; the HOUR column is the hour in UTC, the only time an event stores; `-o json` carries every stored field of each event; in a development build with the `telemetryupload` experiment, a sent event is listed until the file that holds it is deleted.
+
+| `telemetry upload`
+| Send the stored events of finished hours and of the current hour to the `telemetryupload` experiment endpoint now, without waiting for the hourly limit; development builds only, at most 30 seconds, never from the kubectl exec plugin; exits 0 whatever the endpoint answered; `sent` counts every event in a request the endpoint answered with a 2xx, including the ones it refused.
 
 |===
 
-[#_discovery_and_tooling]
-=== Discovery and Tooling
+[#_discovery_tooling]
+=== Discovery & tooling
 
 [cols="1,2",options="header"]
 |===
 | Command | Purpose
 
 | `schema [command\|kind\|group]`
-| Schema manifest: bare = grouped table of contents; `<command>`/`<kind>`/`<group>` = one card; filter flags search all commands.
+| Schema manifest: bare = grouped table of contents; `<command>`/`<kind>`/`<group>` = one card; filter flags search all commands; `--common` = error codes, global flags, environment variables, telemetry, experiments and the shells that completion supports.
 
 | `completion <bash\|zsh\|fish\|pwsh>`
 | Print a shell completion script; `-o` is ignored, output is always the raw script.
 
 | `skill install`
-| Install the rancher-cli agent skill into coding-agent harnesses (a target that already holds the same files is left untouched and reported `unchanged`).
+| Install the rancher-cli agent skill into coding-agent harnesses (a target that already holds the same files is left untouched and reported `unchanged`); the command stops with an error when the skill directory is a symbolic link or a Windows directory link (NTFS junction), and with --scope project also when an entry between the working directory and the skill directory is a symbolic link, a Windows directory link (NTFS junction) or anything else that is not a directory; --force does not prevent this error.
 
 | `skill uninstall`
-| Remove the agent skills that rancher-cli installed (a skill directory that rancher-cli did not install is never removed: the command stops with an error and changes no target); a `skills` directory it leaves empty is removed too.
+| Remove the agent skills that rancher-cli installed (a skill directory that rancher-cli did not install is never removed: the command stops with an error and changes no target); a `skills` directory it leaves empty is removed too; the command stops with an error when the skill directory is a symbolic link or a Windows directory link (NTFS junction), and with --scope project also when an entry between the working directory and the skill directory is a symbolic link, a Windows directory link (NTFS junction) or anything else that is not a directory.
 
 | `skill status`
-| Report, for each harness, the installed skill version and whether its files are unchanged; exits 7 when a selected target is not in the expected state (another version, changed files, content rancher-cli did not install, or missing under --require-installed).
+| Report, for each harness, the installed skill version and whether its files are unchanged; exits 7 when a selected target is not in the expected state (another version, changed files, content rancher-cli did not install, or missing under --require-installed); the command stops with an error when the skill directory is a symbolic link or a Windows directory link (NTFS junction), and with --scope project also when an entry between the working directory and the skill directory is a symbolic link, a Windows directory link (NTFS junction) or anything else that is not a directory; that error exits 1, not 7.
 
 |===
 
