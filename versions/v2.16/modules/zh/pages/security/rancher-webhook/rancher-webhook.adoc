@@ -1,6 +1,6 @@
 = {rancher-product-name} Webhook
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-16
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :community-path: reference-guides/rancher-webhook.adoc 
 :product-path: security/rancher-webhook/rancher-webhook.adoc
@@ -22,20 +22,18 @@ Rancher 将 Rancher-Webhook 部署为本地和下游集群中的单独部署和�
 NOTE: Rancher 管理 webhook 的部署和升级。在大多数情况下，无需用户干预即可确保 webhook 版本与您正在运行的 Rancher 版本兼容。
 
 |===
-| Rancher 版本 | Webhook 版本 | 在 Prime 中的可用性 | 在 Community 中的可用性
+| Rancher 版本 | Webhook 版本
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+ifeval::["{build-type}" != "community"]
 | v2.16.1
 | v0.12.3
-| &#10003;
-| &cross;
+endif::[]
 
-| v2.16.0
+ifeval::["{build-type}" == "community"]
+| v2.16
 | v0.12.1
-| &cross;
-| &#10003;
-
-
+endif::[]
 |===
 
 [#_why_do_we_need_it]

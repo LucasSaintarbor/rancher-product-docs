@@ -1,6 +1,6 @@
 = {rancher-product-name} Webhook
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-16
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 :community-path: reference-guides/rancher-webhook.adoc 
 :product-path: security/rancher-webhook/rancher-webhook.adoc
@@ -22,20 +22,18 @@ Cada versão do Rancher é projetada para ser compatível com uma única versão
 NOTE: O Rancher gerencia a implantação e faz upgrade do webhook. Na maioria das circunstâncias, nenhuma intervenção do usuário deve ser necessária para garantir que a versão do webhook seja compatível com a versão do Rancher que você está executando.
 
 |===
-| Versão do Rancher | Versão do Webhook | Disponibilidade no Prime | Disponibilidade na Comunidade
+| Versão do Rancher | Versão do Webhook
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT.
+ifeval::["{build-type}" != "community"]
 | v2.16.1
 | v0.12.3
-| &#10003;
-| &cross;
+endif::[]
 
-| v2.16.0
+ifeval::["{build-type}" == "community"]
+| v2.16
 | v0.12.1
-| &cross;
-| &#10003;
-
-
+endif::[]
 |===
 
 [#_why_do_we_need_it]

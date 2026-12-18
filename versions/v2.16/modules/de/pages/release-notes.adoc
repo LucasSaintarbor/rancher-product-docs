@@ -1,38 +1,49 @@
 = Versionshinweise
 :page-languages: [en, de, es, fr, ja, pt, zh]
-:revdate: 2026-12-15
+:revdate: 2026-12-17
 :page-revdate: {revdate}
 
+ifeval::["{build-type}" == "product"]
 [#_current_version]
 == Aktuelle Version
 
 |===
-| Version | Versionshinweise | Unterstützte Umgebungen | Prime | Community
+| Version | Versionshinweise | Unterstützte Umgebungen
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT VERSION.
 | v2.16.1
 | xref:release-notes/v2.16.1.adoc[View]
 | N/A
-| &#10003;
-| N/A
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT VERSION END.
 
 |===
 
-[#_past_versions]
-== Frühere Versionen
+// TODO: uncomment table when x.y.2 is released
+// [#_past_versions]
+// == Frühere Versionen
 
-|===
-| Version | Versionshinweise | Unterstützte Umgebungen | Prime | Community
+// |===
+// | Version | Versionshinweise | Unterstützte Umgebungen
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST VERSIONS.
-| v2.16.0
-| https://github.com/rancher/rancher/releases/tag/v2.16.0[GitHub Release]
-| N/A
-| N/A
-| &#10003;
-
 
 // DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. PAST VERSIONS END.
 
+// |===
+// TODO
+endif::[]
+ifeval::["{build-type}" == "community"]
+[#_current_version]
+== Aktuelle Version
+
 |===
+| Version | Versionshinweise | Unterstützte Umgebungen
+
+// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION.
+| v2.16
+| https://github.com/rancher/rancher/releases/tag/v2.16.0[GitHub Release]
+| https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/rancher-v2-16/[View]
+// DO NOT EDIT THIS LINE, REQUIRED BY RELEASE SCRIPT. CURRENT COMMUNITY VERSION END.
+
+|===
+endif::[]
